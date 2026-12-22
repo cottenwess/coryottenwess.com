@@ -6,6 +6,20 @@
 <meta name="robots" content="noindex">
 <title>Shelf Space SF Book Club</title>
 <meta name="description" content="Suggest and vote on the next read for the Shelf Space science fiction book club.">
+<meta name="theme-color" content="#f4573c">
+<meta name="apple-mobile-web-app-title" content="Shelf Space">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Shelf Space SF Book Club">
+<meta property="og:description" content="Suggest a book, vote on the next one, rate the last one.">
+<meta property="og:url" content="https://coryottenwess.com/sfbc/">
+<meta property="og:image" content="https://coryottenwess.com/sfbc/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Shelf Space logo, a white ringed planet, beside a shelf of colorful books">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Rubik:wght@400;500;600&display=swap">
@@ -35,8 +49,8 @@ label{display:block;font-weight:500}label small{color:var(--soft);font-weight:40
 <style>
 #demo{background:#2a0f1c;color:#fff;text-align:center;padding:9px 16px;font-size:14px}
 .hero{background:#f4573c;color:#2a0f1c;padding-bottom:0;position:relative;overflow:hidden}
-.planet{position:absolute;right:-40px;bottom:-70px;width:min(62vw,430px);pointer-events:none}
 .top{position:relative;display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,300px);align-items:end}
+.brand{display:flex;gap:clamp(12px,2vw,22px);align-items:center}.logo{flex:none;width:clamp(68px,11vw,124px);height:auto}
 .top p{font-size:18px;margin-top:8px;font-weight:500;max-width:34ch}
 .hero select,.hero input{background:#fff;border-color:#2a0f1c;color:#2a0f1c;color-scheme:light}
 .join{display:flex;gap:8px;margin-top:8px}.join button{background:#2a0f1c;color:#fff;border-color:#2a0f1c;border-radius:10px}
@@ -48,18 +62,15 @@ label{display:block;font-weight:500}label small{color:var(--soft);font-weight:40
 #tabs{position:sticky;top:0;z-index:2;background:#2a0f1c;display:flex;gap:4px;min-height:16px;padding:0 max(16px,calc((100vw - 1160px)/2))}
 #tabs a{color:#fff;text-decoration:none;font-weight:600;font-size:17px;padding:13px 18px;border-bottom:4px solid transparent}
 #tabs a:hover{border-color:#76535f}#tabs a[aria-current]{border-color:#f4573c}
-.hero.short{padding-bottom:clamp(28px,4vw,52px)}.hero.short .planet{width:min(40vw,260px)}
+.hero.short{padding-bottom:clamp(28px,4vw,52px)}
 @media(max-width:640px){#tabs a{flex:1;text-align:center;padding-inline:6px}}
 .none{align-self:center;margin:auto;font-size:18px;font-weight:500;text-align:center}
 @media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div id="demo" hidden>Preview with sample votes. Nothing you do here is saved.</div>
 <header class="hero band">
-  <svg class="planet" viewBox="0 0 400 400" aria-hidden="true"><defs><clipPath id="disc"><circle cx="210" cy="180" r="130"/></clipPath></defs>
-    <circle cx="210" cy="180" r="130" fill="#ffc2c0"/><g clip-path="url(#disc)"><path d="M60 150q150 40 300-10v34q-150 50-300 12zM60 226q150 44 300-14v20q-150 56-300 14z" fill="#ff9d98"/><circle cx="270" cy="140" r="150" fill="none" stroke="#c9302a" stroke-width="60" opacity=".28"/></g>
-    <path d="M88 226C10 272 0 300 40 300c70 0 330-130 350-190 8-24-22-22-58-8" fill="none" stroke="#2a0f1c" stroke-width="9" stroke-linecap="round"/></svg>
   <div class="top">
-    <div><h1>Shelf Space</h1><p id="sub">Pick what we read next.</p></div>
+    <div class="brand"><svg class="logo" viewBox="373.5 173.5 853 853" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5" aria-hidden="true"><g transform="matrix(2.082939,0,0,2.082939,102.69944,-248.085824)"><circle cx="334.768" cy="407.158" r="204.264" style="stroke:white;stroke-width:0.48px;"/></g><g transform="matrix(0.87888,0,0,0.87888,177.976137,-6.280024)"><path d="M847.411,488.545C885.997,515.349 916.532,552.945 934.633,596.948C952.97,579.112 961.378,564.408 956.975,554.964C954.173,548.957 946.408,545.552 934.576,544.535C927.648,533.767 919.975,523.523 911.629,513.877C995.212,494.582 1054.477,496.003 1066.883,522.608C1089.566,571.251 947.058,685.784 748.844,778.212C550.631,870.641 371.292,906.188 348.609,857.544C336.207,830.949 373.183,784.66 441.642,733.056C443.689,745.809 446.632,758.263 450.405,770.353C443.614,780.041 441.248,788.154 444.043,794.148C448.448,803.595 465.126,806.604 490.591,804.018C472.672,769.966 462.529,731.196 462.529,690.076C462.529,554.737 572.407,444.859 707.746,444.859C718.897,444.859 729.876,445.605 740.634,447.05C748.212,424.247 769.73,407.784 795.063,407.784C826.71,407.784 852.404,433.477 852.404,465.124C852.404,473.465 850.619,481.393 847.411,488.545ZM738.113,471.846C732.276,480.018 728.84,490.02 728.84,500.819C728.84,528.372 751.209,550.742 778.763,550.742C802.28,550.742 822.02,534.446 827.3,512.54C818.111,518.803 807.011,522.465 795.063,522.465C765.69,522.465 741.445,500.331 738.113,471.846ZM676.03,933.257C672.183,929.775 669.342,925.789 667.595,921.292C648.043,870.966 772.701,775.51 945.798,708.261C948.025,707.395 950.25,706.538 952.472,705.691C944.408,833.766 837.84,935.293 707.746,935.293C696.999,935.293 686.413,934.6 676.03,933.257Z" style="fill:white;"/></g></svg><div><h1>Shelf Space</h1><p id="sub">Pick what we read next.</p></div></div>
     <div id="whoBox" hidden>
       <label for="who">Who's voting?</label><select id="who"></select>
       <form class="join" id="joinForm" hidden><input id="joinName" maxlength="30" placeholder="Your name" aria-label="Your name" autocomplete="given-name"><button>Join</button></form>
@@ -86,7 +97,11 @@ label{display:block;font-weight:500}label small{color:var(--soft);font-weight:40
 .book{background:var(--tint);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;border:3px solid transparent;overflow-wrap:anywhere}
 .book.mine{border-color:var(--hot)}
 .book header{display:flex;justify-content:space-between;gap:12px}
-.book header>:first-child{flex:1}.count{flex:none;font:400 28px/1 "Dela Gothic One",Impact,sans-serif;text-align:right}.count small{display:block;font:14px Rubik,sans-serif;color:var(--soft)}
+.book header>.name{flex:1}.count{flex:none;font:400 28px/1 "Dela Gothic One",Impact,sans-serif;text-align:right}.count small{display:block;font:14px Rubik,sans-serif;color:var(--soft)}
+.thumb{flex:none;position:relative;width:68px;height:102px;border-radius:4px;overflow:hidden;display:grid;place-items:center;font:400 28px/1 "Dela Gothic One",Impact,sans-serif;box-shadow:inset 4px 0 #0002}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media(max-width:640px){.thumb{width:48px;height:72px;font-size:20px}}
+#books.list .thumb{width:34px;height:51px;font-size:15px;border-radius:3px}
 .meta{color:var(--soft);font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
 .more{display:none;flex:none;width:44px;border:0;padding:0;margin:-4px -10px -4px -8px;align-self:start}
@@ -132,13 +147,16 @@ main{min-height:60vh}.add{min-height:60vh;background:#ffc2c0;color:#2a0f1c;color
 
 <style>
 #past{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:20px}
+#rateMsg{font-weight:500;margin-top:8px;min-height:24px}
+.stars{display:flex;margin-left:-6px}.stars button{border:0;border-radius:6px;padding:0;width:40px;font-size:27px;line-height:1;color:color-mix(in srgb,var(--soft) 50%,var(--bg))}.stars button.on{color:var(--hot)}
+.avg{margin-top:6px}.avg b{font:400 22px/1 "Dela Gothic One",Impact,sans-serif}
 #past li{border-top:3px solid var(--hot);padding-top:10px}
 #bar{position:sticky;bottom:0;background:#2a0f1c;color:#fff;padding:10px max(16px,calc((100vw - 1160px)/2));display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;min-height:62px}
 #bar b{font-weight:600}#bar .chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 200px}
 #bar button{border:0;background:#ffc2c0;color:#2a0f1c;border-radius:8px;padding:0 12px;font-size:15px;text-align:left}
 #note{font-size:15px}
 </style>
-<section class="band" id="p-history" hidden><h2 id="pastHead">What we've read</h2><ul id="past"></ul></section>
+<section class="band" id="p-history" hidden><h2 id="pastHead">What we've read</h2><p id="rateMsg" role="status"></p><ul id="past"></ul></section>
 <style>
 #foot{padding-block:18px;color:var(--soft);font-size:15px}
 #p-admin h2{margin-bottom:18px}#p-admin form{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px}
@@ -169,7 +187,7 @@ main{min-height:60vh}.add{min-height:60vh;background:#ffc2c0;color:#2a0f1c;color
 <script>
 {
 /* The web app address lives in config.js, so this file can be replaced freely. */
-const API = window.SHELF_API || "https://script.google.com/macros/s/AKfycbydQjQNELKdk6GRTJO_cQwXhPGZ5y7ykhW7wB5l6YH4YtWH2bfKr-Tx0_GggYc-MVIghQ/exec";
+const API = window.SHELF_API || "";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -198,10 +216,10 @@ function showTab() {
   for (const a of $("tabs").children) { a.hidden = !open; if (a.hash === "#" + tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current") }
   $("shelf").hidden = open && tab !== "ballot";
   document.querySelector(".hero").classList.toggle("short", $("shelf").hidden);
-  $("whoBox").hidden = !open || tab === "history" || tab === "admin";
+  $("whoBox").hidden = !open || tab === "admin";
   $("foot").hidden = !open;
   if (tab === "admin" && open && S) drawAdmin();
-  $("who").previousElementSibling.textContent = tab === "suggest" ? "Who's suggesting?" : "Who's voting?";
+  $("who").previousElementSibling.textContent = tab === "suggest" ? "Who's suggesting?" : tab === "history" ? "Who's rating?" : "Who's voting?";
   $("bar").hidden = tab === "history" || tab === "admin";
 }
 addEventListener("hashchange", () => { if (hashWord()) open_(); else { showTab(); scrollTo(0, 0) } });
@@ -219,7 +237,7 @@ const D = {
     ["Dhalgren", "Samuel R. Delany", "Ray", "City where time breaks down, and the ending loops back into the opening line.", "https://hardcover.app/books/dhalgren", []],
     ["There Is No Antimemetics Division", "qntm", "Stanislaw", "", "", ["Ray"]]
   ].map(([title, author, by, why, link, readers], i) => ({ title, author, by, why, link, readers, done: false, added: ["2026-08-20", "2026-09-30", "2026-10-20", "2026-11-14", "2026-11-28", "2026-12-20", "2027-01-05"][i] })),
-  meetings: [["2026-08-25", "Neuromancer", "William Gibson"], ["2026-10-06", "Solaris", "Stanislaw Lem"], ["2026-11-10", "Shroud", "Adrian Tchaikovsky"], ["2027-02-02", "", ""]].map(([date, book, author]) => ({ date, book, author, where: "Scissor & Fork" }))
+  meetings: [["2026-08-25", "Neuromancer", "William Gibson"], ["2026-10-06", "Solaris", "Stanislaw Lem"], ["2026-11-10", "Shroud", "Adrian Tchaikovsky"], ["2027-02-02", "", ""]].map(([date, book, author], i) => ({ date, book, author, where: "Scissor & Fork", ratings: [{ Ada: 5, Ray: 4, Octavia: 5 }, { Ada: 3, Stanislaw: 5 }, {}, {}][i] }))
 };
 const demoArchive = [{ row: 2, on: "2026-11-06", title: "Shroud", author: "Adrian Tchaikovsky", votes: 7, result: "Picked" }, { row: 3, on: "2026-11-06", title: "Recursion", author: "Blake Crouch", votes: 6, result: "" }];
 function fakeAdmin(a) {
@@ -229,15 +247,15 @@ function fakeAdmin(a) {
     D.books = D.books.filter(x => x !== b); for (const n in D.ballots) D.ballots[n] = D.ballots[n].filter(t => t !== b.title);
   };
   const clear = () => { for (const n in D.ballots) D.ballots[n] = [] };
-  const put = m => { D.meetings = D.meetings.filter(x => x.date !== m.date); D.meetings.push(m); D.meetings.sort((x, y) => x.date < y.date ? -1 : 1) };
+  const put = m => { m.ratings = D.meetings.find(x => x.date === (a.oldDate || m.date))?.ratings || {}; D.meetings = D.meetings.filter(x => x.date !== m.date); D.meetings.push(m); D.meetings.sort((x, y) => x.date < y.date ? -1 : 1) };
   ({
-    login() {}, clearVotes: clear, voting() { D.open = a.open }, removeBook() { retire("") },
+    login() {}, findCovers() {}, clearVotes: clear, voting() { D.open = a.open }, removeBook() { retire("") },
     choose() { put({ date: a.date, book: b.title, author: b.author, where: a.where }); retire("Picked"); if (a.clearVotes) clear() },
-    editBook() { for (const n in D.ballots) D.ballots[n] = D.ballots[n].map(t => t === a.old ? a.title : t); Object.assign(b, { title: a.title, author: a.author, by: a.by, why: a.why, link: a.link }) },
+    editBook() { for (const n in D.ballots) D.ballots[n] = D.ballots[n].map(t => t === a.old ? a.title : t); Object.assign(b, { title: a.title, author: a.author, by: a.by, why: a.why, link: a.link, cover: a.cover }) },
     restoreBook() { const i = demoArchive.findIndex(x => x.title === a.title), x = demoArchive[i]; if (D.meetings.some(m => same(m.book, x.title))) throw Error("The club already picked " + x.title + ". Remove its meeting first."); demoArchive.splice(i, 1); D.books.push({ title: x.title, author: x.author, by: "", why: "", link: "", readers: [], done: false, added: D.today }) },
     renameMember() { D.members = D.members.map(n => n === a.name ? a.to : n); D.ballots[a.to] = D.ballots[a.name]; if (a.to !== a.name) delete D.ballots[a.name] },
     removeMember() { D.members = D.members.filter(n => n !== a.name); delete D.ballots[a.name] },
-    saveMeeting() { D.meetings = D.meetings.filter(m => m.date !== a.oldDate); put({ date: a.date, book: a.book, author: a.author, where: a.where }) },
+    saveMeeting() { put({ date: a.date, book: a.book, author: a.author, where: a.where }); if (a.oldDate && a.oldDate !== a.date) D.meetings = D.meetings.filter(m => m.date !== a.oldDate) },
     removeMeeting() { D.meetings = D.meetings.filter(m => m.date !== a.oldDate) }
   })[a.job]();
   return structuredClone({ state: D, admin: { archive: demoArchive, meetings: D.meetings.map((m, i) => ({ ...m, row: i + 2 })) } });
@@ -252,6 +270,7 @@ function fake(action, a) {
   if (action === "join") { D.members.push(a.name); D.ballots[a.name] = [] }
   if (action === "read") b.readers = a.read ? [...b.readers, a.name] : b.readers.filter(n => n !== a.name);
   if (action === "admin") return fakeAdmin(a);
+  if (action === "rate") { const m = D.meetings.find(x => x.book === a.book); if (a.stars) m.ratings[a.name] = a.stars; else delete m.ratings[a.name] }
   if (action === "suggest") {
     if (D.books.some(x => x.title.toLowerCase() === a.title.toLowerCase())) throw Error(a.title + " is already on the list.");
     D.books.push({ title: a.title, author: a.author, by: a.name, why: a.why, link: a.link, readers: [], done: false, added: D.today });
@@ -318,24 +337,30 @@ function draw() {
   const by = new Map(S.books.map((b, i) => [b.title, { b, i }]));
   $("books").innerHTML = order.map(t => by.get(t)).filter(x => x && !x.b.done && (!months || x.b.added >= since)).map(({ b, i }) => {
     const v = votersOf(b.title), mine = picks.includes(b.title), read = b.readers.includes(me);
-    return `<article class="book${mine ? " mine" : ""}${opened.has(b.title) ? " open" : ""}" data-card="${esc(b.title)}"><header><div><h3>${esc(b.title)}</h3><p class="meta">${esc(b.author)}</p></div><div class="count">${v.length}<small>${v.length === 1 ? "vote" : "votes"}</small></div><button class="more" id="m${i}" aria-expanded="${opened.has(b.title)}" aria-label="Details for ${esc(b.title)}"></button></header>
+    return `<article class="book${mine ? " mine" : ""}${opened.has(b.title) ? " open" : ""}" data-card="${esc(b.title)}"><header><div class="thumb" aria-hidden="true" style="background:${COLORS[i % COLORS.length][0]};color:${COLORS[i % COLORS.length][1]}">${esc(b.title[0])}${/^https:\/\//i.test(b.cover || "") ? `<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</div><div class="name"><h3>${esc(b.title)}</h3><p class="meta">${esc(b.author)}</p></div><div class="count">${v.length}<small>${v.length === 1 ? "vote" : "votes"}</small></div><button class="more" id="m${i}" aria-expanded="${opened.has(b.title)}" aria-label="Details for ${esc(b.title)}"></button></header>
       ${b.why ? `<p class="extra">${esc(clip(b.why))}</p>` : ""}
       <p class="meta extra">${b.by ? "Suggested by " + esc(b.by) + ". " : ""}${b.added ? "Added " + day(b.added, { month: "short", day: "numeric", year: "numeric" }) + ". " : ""}${v.length ? "Votes from " + v.map(esc).join(", ") + ". " : ""}${b.readers.length ? "Read by " + b.readers.map(esc).join(", ") + "." : ""}</p>
       ${/^https?:\/\//i.test(b.link) ? `<p class="extra"><a href="${esc(b.link)}" target="_blank" rel="noopener noreferrer">More about this book</a></p>` : ""}
       <div class="acts"><button id="v${i}" class="${mine ? "" : "fill"}" data-vote="${esc(b.title)}"${S.open === false ? " disabled" : ""} aria-pressed="${mine}" aria-label="${mine ? "Take back vote for" : "Vote for"} ${esc(b.title)}">${mine ? (list ? "Voted" : "Take back vote") : "Vote"}</button>
       <button id="r${i}" class="quiet" data-read="${esc(b.title)}" aria-pressed="${read}">${read ? "You've read it" : "I've read it"}</button></div></article>` }).join("") || (months ? '<p>Nothing added in that stretch. Try "Any time".</p>' : "<p>No suggestions yet. Be the first.</p>");
 
-  const past = S.meetings.filter(m => m.book && m.date < S.today).reverse();
+  const past = S.meetings.filter(m => m.book && m.date <= S.today).reverse();
   $("pastHead").textContent = past.length ? "What we've read: " + plural(past.length, "book") : "Nothing read yet";
-  $("past").innerHTML = past.map(m => `<li><h3>${esc(m.book)}</h3><p>${esc(m.author)}</p><p class="meta">${day(m.date, { month: "long", day: "numeric", year: "numeric" })}${m.where ? ", " + esc(m.where) : ""}</p></li>`).join("");
+  $("past").innerHTML = past.map((m, i) => { const r = Object.entries(m.ratings || {}), mine = m.ratings?.[me] || 0, avg = r.reduce((n, x) => n + x[1], 0) / r.length; return `<li><h3>${esc(m.book)}</h3><p>${esc(m.author)}</p><p class="meta">${day(m.date, { month: "long", day: "numeric", year: "numeric" })}${m.where ? ", " + esc(m.where) : ""}</p>
+    ${m.ratings ? `<p class="avg">${r.length ? `<b>${avg.toFixed(1)}</b> out of 5 from ${plural(r.length, "rating")}` : "No ratings yet"}</p>
+    <div class="stars" role="group" aria-label="Your rating for ${esc(m.book)}">${[1, 2, 3, 4, 5].map(n => `<button id="k${i}-${n}" class="${n <= mine ? "on" : ""}" data-rate="${n}" data-book="${esc(m.book)}" aria-pressed="${n === mine}" aria-label="${plural(n, "star")}">★</button>`).join("")}</div>
+    ${r.length ? `<p class="meta">${r.sort((a, b) => b[1] - a[1]).map(([n, x]) => esc(n) + " " + x).join(", ")}</p>` : ""}` : ""}</li>` }).join("");
 
   $("barText").textContent = me ? `${me}: ${picks.length} of ${S.maxPicks} picks` : "Choose your name to vote";
   $("chips").innerHTML = me ? picks.map((t, i) => `<button id="c${i}" data-vote="${esc(t)}" aria-label="Remove ${esc(t)}">${esc(t)} ×</button>`).join("") : "";
   if (location.hash === "#admin") drawAdmin(true);
   if (focus && document.activeElement?.id !== focus) $(focus)?.focus({ preventScroll: true });
 }
-function note(t, keep) { clearTimeout(noteTimer); $("note").textContent = t; if (!keep) noteTimer = setTimeout(() => $("note").textContent = "", 6000) }
+function note(t, keep) { clearTimeout(noteTimer); $("note").textContent = $("rateMsg").textContent = t; if (!keep) noteTimer = setTimeout(() => $("note").textContent = $("rateMsg").textContent = "", 6000) }
 function askName() { note("Choose your name up top first."); $("who").scrollIntoView({ block: "center" }); $("who").focus({ preventScroll: true }) }
+
+// A cover that won't load steps aside for the colored block behind it.
+$("books").addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.remove() }, true);
 
 /* ---------- actions ---------- */
 async function save() {
@@ -371,6 +396,14 @@ document.addEventListener("click", async e => {
   }
   const b = e.target.closest("button"); if (!b || !S) return;
   if ("vote" in b.dataset) vote(b.dataset.vote);
+  if ("rate" in b.dataset) {
+    if (!me) return askName();
+    // Tapping your current rating again takes it back.
+    const stars = b.getAttribute("aria-pressed") === "true" ? 0 : +b.dataset.rate, book = b.dataset.book;
+    const group = b.parentElement; group.inert = true; note("Saving…", true);
+    try { take(await call("rate", { name: me, book, stars })); note(stars ? `You gave ${book} ${plural(stars, "star")}.` : `Your rating for ${book} is gone.`) }
+    catch (x) { group.inert = false; note(x.message) }
+  }
   if ("read" in b.dataset) {
     if (!me) return askName();
     b.disabled = true; note("Saving…", true);
@@ -447,8 +480,8 @@ function drawAdmin(polled) {
       <div class="wide"><button class="fill" data-sure="Yes, lock it in">Choose this book</button></div></form>` : "<p>No books on the ballot.</p>")
     + panel("voting", "Voting", S.open === false ? "closed" : "open", `<p>${voted.length} of ${S.members.length} have voted.${waiting.length ? " Waiting on " + waiting.map(esc).join(", ") + "." : ""}</p>
       <div class="row" style="margin-top:12px">${btn("voting", 0, S.open === false ? "Open voting" : "Close voting")}${btn("clearVotes", 0, "Clear all votes", "Clear them all?")}</div>`)
-    + panel("books", "Books", L.length, L.map(({ b, v }, i) => `<div class="item"><div><b>${esc(b.title)}</b><p>${esc(b.author)}. ${plural(v, "vote")}.</p></div><div class="row">${btn("edit", "b" + i, "Edit")}${btn("removeBook", i, "Remove", "Move to archive?")}</div>
-      ${editing === "b" + i ? `<form data-form="book" data-i="${i}">${field("eTitle", "Title", b.title, 'maxlength="150" required')}${field("eAuthor", "Author", b.author, 'maxlength="100" required')}${field("eBy", "Suggested by", b.by, 'maxlength="30"')}${field("eLink", "Link", b.link, 'type="url" maxlength="1000"')}<label for="eWhy" class="wide">Description<textarea id="eWhy" rows="4" maxlength="600">${esc(b.why)}</textarea></label><div class="wide row"><button class="fill">Save</button>${btn("cancel", 0, "Cancel")}</div></form>` : ""}</div>`).join("") || "<p>Nothing on the ballot.</p>")
+    + panel("books", "Books", L.length, (L.some(x => !x.b.cover) ? `<div class="row" style="margin-bottom:12px">${btn("findCovers", 0, "Find missing covers")}<span>${L.filter(x => !x.b.cover).length} without a cover</span></div>` : "") + L.map(({ b, v }, i) => `<div class="item"><div><b>${esc(b.title)}</b><p>${esc(b.author)}. ${plural(v, "vote")}.</p></div><div class="row">${btn("edit", "b" + i, "Edit")}${btn("removeBook", i, "Remove", "Move to archive?")}</div>
+      ${editing === "b" + i ? `<form data-form="book" data-i="${i}">${field("eTitle", "Title", b.title, 'maxlength="150" required')}${field("eAuthor", "Author", b.author, 'maxlength="100" required')}${field("eBy", "Suggested by", b.by, 'maxlength="30"')}${field("eLink", "Link", b.link, 'type="url" maxlength="1000"')}${field("eCover", "Cover picture link", b.cover || "", 'type="url" maxlength="1000"', "wide")}<label for="eWhy" class="wide">Description<textarea id="eWhy" rows="4" maxlength="600">${esc(b.why)}</textarea></label><div class="wide row"><button class="fill">Save</button>${btn("cancel", 0, "Cancel")}</div></form>` : ""}</div>`).join("") || "<p>Nothing on the ballot.</p>")
     + panel("members", "Members", S.members.length, S.members.map((n, i) => `<div class="item"><div><b>${esc(n)}</b><p>${plural((n === me ? picks : S.ballots[n] || []).length, "pick")}</p></div><div class="row">${btn("edit", "m" + i, "Rename")}${btn("removeMember", i, "Remove", "Remove " + esc(n) + "?")}</div>
       ${editing === "m" + i ? `<form data-form="member" data-i="${i}">${field("eName", "New name", n, 'maxlength="30" required')}<div class="wide row"><button class="fill">Save</button>${btn("cancel", 0, "Cancel")}</div></form>` : ""}</div>`).join(""))
     + panel("meetings", "Meetings", A.meetings.length, (editing === "new" ? meetForm({}, -1) : `<div class="row" style="margin-bottom:12px">${btn("edit", "new", "Add a meeting")}</div>`)
@@ -491,6 +524,7 @@ $("panels").onclick = e => {
   if (!sureOf(b)) return;
   const bk = A.books[i], mt = A.meetings[i], ar = A.archive[i];
   if (job === "voting") admin(job, { open: S.open === false }, S.open === false ? "Voting is open." : "Voting is closed.");
+  if (job === "findCovers") admin(job, {}, "Done looking. Any book still missing one can take a link under Edit.");
   if (job === "clearVotes") admin(job, {}, "All votes cleared.");
   if (job === "removeBook") admin(job, { title: bk.title }, bk.title + " moved to the archive.");
   if (job === "removeMember") admin(job, { name: S.members[i] }, S.members[i] + " removed.");
@@ -505,7 +539,7 @@ $("panels").onsubmit = e => {
     const t = $("oBook").value, d = v("oDate");
     admin("choose", { title: t, date: d, where: v("oWhere"), clearVotes: $("oClear").checked }, `${t} is set for ${day(d, { weekday: "long", month: "long", day: "numeric" })}.`);
   }
-  if (f.dataset.form === "book") admin("editBook", { old: A.books[i].title, title: v("eTitle"), author: v("eAuthor"), by: v("eBy"), why: v("eWhy"), link: v("eLink") }, "Book saved.");
+  if (f.dataset.form === "book") admin("editBook", { old: A.books[i].title, title: v("eTitle"), author: v("eAuthor"), by: v("eBy"), why: v("eWhy"), link: v("eLink"), cover: v("eCover") }, "Book saved.");
   if (f.dataset.form === "member") admin("renameMember", { name: S.members[i], to: v("eName") }, "Name saved.");
   if (f.dataset.form === "meeting") { const m = A.meetings[i]; admin("saveMeeting", { ...(m ? { row: m.row, oldDate: m.date, oldBook: m.book } : {}), date: v("eDate"), where: v("eWhere"), book: v("eBook"), author: v("eAuthor") }, "Meeting saved.") }
 };
