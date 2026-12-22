@@ -219,6 +219,9 @@ function reorder() {
 }
 function take(state) {
   S = state;
+  // Ignore repeats and a pasted header row, keeping the first (complete) copy of each book.
+  const seen = new Set(["title"]);
+  S.books = S.books.filter(b => { const k = b.title.toLowerCase(); return !seen.has(k) && seen.add(k) });
   if (!S.members.includes(me)) me = "";
   if (!dirty && !saving) picks = [...(S.ballots[me] || [])];
   const known = new Set(order), now = new Set(S.books.map(b => b.title));
