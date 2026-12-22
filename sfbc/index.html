@@ -109,7 +109,7 @@ main{min-height:60vh}.add{min-height:60vh;background:#ffc2c0;color:#2a0f1c;color
     <p class="wide" id="linkMsg" role="status"></p>
     <label for="fTitle">Title<input id="fTitle" maxlength="150" required></label>
     <label for="fAuthor">Author<input id="fAuthor" maxlength="100" required></label>
-    <label for="fWhy" class="wide">Sell us on it <small>(optional)</small><textarea id="fWhy" rows="3" maxlength="600"></textarea></label>
+    <label for="fWhy" class="wide">Sell us on it <small>(optional, <span id="left">250</span> characters left)</small><textarea id="fWhy" rows="3" maxlength="250"></textarea></label>
     <div class="wide"><button class="fill" id="addBtn">Add suggestion</button> <span id="addMsg" role="status"></span></div>
   </form>
 </section>
@@ -137,6 +137,9 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0)
 const store = { get(k) { try { return localStorage.getItem("shelf-" + k) || "" } catch { return "" } }, set(k, v) { try { localStorage.setItem("shelf-" + k, v) } catch {} } };
 const COLORS = [["#2a0f1c","#fff"],["#ffd23e","#2a0f1c"],["#ffffff","#2a0f1c"],["#35b6e6","#2a0f1c"],["#ffc2c0","#2a0f1c"],["#8e1b3a","#fff"]];
 const JOIN = "+join";
+const WHY_MAX = 250;
+const clip = s => { s = String(s ?? "").trim(); return s.length <= WHY_MAX ? s : s.slice(0, WHY_MAX - 1).replace(/\s+\S*$/, "").replace(/[\s.,;:]+$/, "") + "…" };
+const countLeft = () => $("left").textContent = WHY_MAX - $("fWhy").value.length;
 const demo = !API;
 let word = store.get("word"), me = store.get("me"), S = null, order = [], picks = [], dirty = false, saving = false, timer = 0, noteTimer = 0;
 
@@ -243,7 +246,7 @@ function draw() {
   $("books").innerHTML = order.map(t => by.get(t)).filter(Boolean).map(({ b, i }) => {
     const v = votersOf(b.title), mine = picks.includes(b.title), read = b.readers.includes(me);
     return `<article class="book${mine ? " mine" : ""}${b.done ? " done" : ""}"><header><div><h3>${esc(b.title)}</h3><p class="meta">${esc(b.author)}</p></div><div class="count">${v.length}<small>${v.length === 1 ? "vote" : "votes"}</small></div></header>
-      ${b.why ? `<p>${esc(b.why)}</p>` : ""}
+      ${b.why ? `<p>${esc(clip(b.why))}</p>` : ""}
       <p class="meta">${b.by ? "Suggested by " + esc(b.by) + ". " : ""}${v.length ? "Votes from " + v.map(esc).join(", ") + ". " : ""}${b.readers.length ? "Read by " + b.readers.map(esc).join(", ") + "." : ""}</p>
       ${/^https?:\/\//i.test(b.link) ? `<p><a href="${esc(b.link)}" target="_blank" rel="noopener noreferrer">More about this book</a></p>` : ""}
       <div class="acts">${b.done && !mine ? "<p class=meta>The club has already read this one.</p>" : `<button id="v${i}" class="${mine ? "" : "fill"}" data-vote="${esc(b.title)}" aria-pressed="${mine}">${mine ? "Take back vote" : "Vote"}</button>`}
@@ -308,6 +311,7 @@ $("joinForm").onsubmit = async e => {
   b.disabled = false;
 };
 let looked = "", filled = {};
+$("fWhy").oninput = countLeft;
 $("fLink").oninput = async () => {
   const link = $("fLink").value.trim(), hit = /^https?:\/\/(?:www\.)?hardcover\.app\/books\/([a-z0-9-]+)/i.exec(link);
   if (!hit) { looked = ""; $("linkMsg").textContent = ""; return }
@@ -320,7 +324,8 @@ $("fLink").oninput = async () => {
     const b = await call("lookup", { link });
     if (mine !== looked) return;
     // Fill blanks, or replace what an earlier lookup filled. Never overwrite typing.
-    for (const [id, v] of [["fTitle", b.title], ["fAuthor", b.author], ["fWhy", b.why]]) if (!$(id).value || $(id).value === filled[id]) $(id).value = filled[id] = v || "";
+    for (const [id, v] of [["fTitle", b.title], ["fAuthor", b.author], ["fWhy", clip(b.why)]]) if (!$(id).value || $(id).value === filled[id]) $(id).value = filled[id] = v || "";
+    countLeft();
     $("linkMsg").textContent = "Got it. Check the details, then add it.";
   } catch (x) { if (mine === looked) $("linkMsg").textContent = x.message + " You can still fill it in yourself." }
 };
@@ -329,7 +334,7 @@ $("addForm").onsubmit = async e => {
   if (!me) { $("addMsg").textContent = "Choose your name up top first."; return askName() }
   const f = { title: $("fTitle").value.trim(), author: $("fAuthor").value.trim(), why: $("fWhy").value.trim(), link: $("fLink").value.trim() };
   $("addBtn").disabled = true; $("addMsg").textContent = "Adding…";
-  try { take(await call("suggest", { name: me, ...f })); e.target.reset(); looked = ""; filled = {}; $("linkMsg").textContent = ""; $("addMsg").innerHTML = esc(f.title) + ' is on the shelf. <a href="#ballot">See the ballot</a>' }
+  try { take(await call("suggest", { name: me, ...f })); e.target.reset(); countLeft(); looked = ""; filled = {}; $("linkMsg").textContent = ""; $("addMsg").innerHTML = esc(f.title) + ' is on the shelf. <a href="#ballot">See the ballot</a>' }
   catch (x) { $("addMsg").textContent = x.message }
   $("addBtn").disabled = false;
 };
