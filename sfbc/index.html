@@ -1,1 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Shelf Space SF Book Club</title>
+<meta name="description" content="Suggest and vote on the next read for the Shelf Space science fiction book club.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Rubik:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1e1016);--ink:light-dark(#2a0f1c,#ffeef0);--soft:light-dark(#76535f,#d0a9b3);--line:light-dark(#ecd5db,#4a2b37);--tint:light-dark(#fff0f1,#2d1922);--hot:light-dark(#c9302a,#ff8a78);--on:light-dark(#fff,#2a0f1c)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(24px,4vw,34px)}
+h3{font-size:20px;line-height:1.2;margin:0;font-weight:600}p{margin:0}
+a{color:var(--hot)}
+.band{padding:clamp(28px,4vw,52px) max(16px,calc((100vw - 1160px)/2))}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{min-height:44px;border:2px solid currentColor;border-radius:99px;background:none;padding:0 18px;font-weight:600}
+.fill{background:var(--hot);border-color:var(--hot);color:var(--on)}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{width:100%;min-height:46px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 12px}
+label{display:block;font-weight:500}label small{color:var(--soft);font-weight:400;font-size:14px}
+:focus-visible{outline:3px solid #35b6e6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
 
+<style>
+#demo{background:#2a0f1c;color:#fff;text-align:center;padding:9px 16px;font-size:14px}
+.hero{background:#f4573c;color:#2a0f1c;padding-bottom:0;position:relative;overflow:hidden}
+.planet{position:absolute;right:-40px;bottom:-70px;width:min(62vw,430px);pointer-events:none}
+.top{position:relative;display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,300px);align-items:end}
+.top p{font-size:18px;margin-top:8px;font-weight:500;max-width:34ch}
+.hero select,.hero input{background:#fff;border-color:#2a0f1c;color:#2a0f1c;color-scheme:light}
+.join{display:flex;gap:8px;margin-top:8px}.join button{background:#2a0f1c;color:#fff;border-color:#2a0f1c;border-radius:10px}
+.shelf{position:relative;display:flex;align-items:flex-end;gap:4px;margin-top:26px;min-height:310px;overflow-x:auto;padding:4px 4px 0}
+.spine{flex:1 0 38px;max-width:104px;border:0;border-radius:4px 4px 0 0;padding:8px 0 12px;display:flex;flex-direction:column;align-items:center;gap:8px;transition:height .35s;overflow:hidden;box-shadow:inset 5px 0 #0002}
+.spine b{font:400 20px/1 "Dela Gothic One",Impact,sans-serif}
+.spine span{writing-mode:vertical-rl;flex:1;min-height:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;text-align:left}
+.spine[aria-pressed=true]{outline:4px solid #fff;outline-offset:-4px}
+.board{height:16px;background:#2a0f1c;margin:0 -100vw}
+.none{align-self:center;margin:auto;font-size:18px;font-weight:500;text-align:center}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="demo" hidden>Preview with sample votes. Nothing you do here is saved.</div>
+<header class="hero band">
+  <svg class="planet" viewBox="0 0 400 400" aria-hidden="true"><defs><clipPath id="disc"><circle cx="210" cy="180" r="130"/></clipPath></defs>
+    <circle cx="210" cy="180" r="130" fill="#ffc2c0"/><g clip-path="url(#disc)"><path d="M60 150q150 40 300-10v34q-150 50-300 12zM60 226q150 44 300-14v20q-150 56-300 14z" fill="#ff9d98"/><circle cx="270" cy="140" r="150" fill="none" stroke="#c9302a" stroke-width="60" opacity=".28"/></g>
+    <path d="M88 226C10 272 0 300 40 300c70 0 330-130 350-190 8-24-22-22-58-8" fill="none" stroke="#2a0f1c" stroke-width="9" stroke-linecap="round"/></svg>
+  <div class="top">
+    <div><h1>Shelf Space</h1><p id="sub">Pick what we read next.</p></div>
+    <div id="whoBox" hidden>
+      <label for="who">Who's voting?</label><select id="who"></select>
+      <form class="join" id="joinForm" hidden><input id="joinName" maxlength="30" placeholder="Your name" aria-label="Your name" autocomplete="given-name"><button>Join</button></form>
+    </div>
+  </div>
+  <div class="shelf" id="shelf" aria-label="Books by votes"><p class="none" id="wait">Warming up the shelf…</p></div>
+  <div class="board"></div>
+</header>
+
+<style>
+#gate form{display:grid;gap:12px;max-width:380px}#gateErr{color:var(--hot);font-weight:500}
+</style>
+<section class="band" id="gate" hidden>
+  <form id="gateForm"><h2>Members only</h2><p>Type the club password. You'll only need it once on this device.</p>
+    <label for="word">Club password</label><input id="word" type="password" autocomplete="current-password" required>
+    <p id="gateErr" role="alert"></p><button class="fill">Let me in</button></form>
+</section>
+
+<main id="app" hidden>
+<style>
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:end;margin-bottom:20px}
+.head label{display:flex;align-items:center;gap:10px}.head select{width:auto}
+#books{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.book{background:var(--tint);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;border:3px solid transparent;overflow-wrap:anywhere}
+.book.mine{border-color:var(--hot)}.book.done{opacity:.72}
+.book header{display:flex;justify-content:space-between;gap:12px}
+.count{flex:none;font:400 28px/1 "Dela Gothic One",Impact,sans-serif;text-align:right}.count small{display:block;font:14px Rubik,sans-serif;color:var(--soft)}
+.meta{color:var(--soft);font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.quiet{border-color:var(--line);font-weight:500}.quiet[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<section class="band">
+  <div class="head"><h2>The ballot</h2><label for="sort">Sort by <select id="sort"><option value="votes">Most votes</option><option value="new">Newest</option><option value="title">Title</option></select></label></div>
+  <div id="books"></div>
+</section>
+
+<style>
+.add{background:#ffc2c0;color:#2a0f1c;color-scheme:light;--bg:#fff;--line:#2a0f1c;--soft:#6b3a49;--hot:#2a0f1c;--on:#fff}
+.add form{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}
+.wide{grid-column:1/-1}#addMsg,#linkMsg{font-weight:500}#linkMsg:empty{display:none}
+@media(max-width:640px){.add form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="add band" id="suggest">
+  <h2>Put a book on the shelf</h2>
+  <form id="addForm">
+    <label for="fLink" class="wide">Hardcover link <small>(fills in the rest for you; any other link works too)</small><input id="fLink" type="url" maxlength="1000" placeholder="https://hardcover.app/books/..." autocomplete="off"></label>
+    <p class="wide" id="linkMsg" role="status"></p>
+    <label for="fTitle">Title<input id="fTitle" maxlength="150" required></label>
+    <label for="fAuthor">Author<input id="fAuthor" maxlength="100" required></label>
+    <label for="fWhy" class="wide">Sell us on it <small>(optional)</small><textarea id="fWhy" rows="3" maxlength="600"></textarea></label>
+    <div class="wide"><button class="fill" id="addBtn">Add suggestion</button> <span id="addMsg" role="status"></span></div>
+  </form>
+</section>
+
+<style>
+#past{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:20px}
+#past li{border-top:3px solid var(--hot);padding-top:10px}
+#bar{position:sticky;bottom:0;background:#2a0f1c;color:#fff;padding:10px max(16px,calc((100vw - 1160px)/2));display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;min-height:62px}
+#bar b{font-weight:600}#bar .chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 200px}
+#bar button{border:0;background:#ffc2c0;color:#2a0f1c;border-radius:8px;padding:0 12px;font-size:15px;text-align:left}
+#note{font-size:15px}
+</style>
+<section class="band" id="pastBand"><h2>Already read</h2><ul id="past"></ul></section>
+<div id="bar"><b id="barText"></b><div class="chips" id="chips"></div><span id="note" role="status"></span></div>
+</main>
+
+<script>
+{
+/* ===== The one line to edit: paste your Apps Script web app address here ===== */
+const API = "https://script.google.com/macros/s/AKfycbyZjNeVVo-yWIk2-MHpjq1IXSVWNXo26_mrmkdQa9S6JrsLvjp6p2gJGKuBCl-j9M72Wg/exec";
+/* ============================================================================ */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const store = { get(k) { try { return localStorage.getItem("shelf-" + k) || "" } catch { return "" } }, set(k, v) { try { localStorage.setItem("shelf-" + k, v) } catch {} } };
+const COLORS = [["#2a0f1c","#fff"],["#ffd23e","#2a0f1c"],["#ffffff","#2a0f1c"],["#35b6e6","#2a0f1c"],["#ffc2c0","#2a0f1c"],["#8e1b3a","#fff"]];
+const JOIN = "+join";
+const demo = !API;
+let word = store.get("word"), me = store.get("me"), S = null, order = [], picks = [], dirty = false, saving = false, timer = 0, noteTimer = 0;
+
+// A share link like /book-club/#password lets members in without typing it.
+if (location.hash.length > 1 && !document.getElementById(location.hash.slice(1))) {
+  try { word = decodeURIComponent(location.hash.slice(1)) } catch {}
+  history.replaceState(null, "", location.pathname);
+}
+
+/* ---------- sample data, used only while API is blank ---------- */
+const D = {
+  today: "2027-01-12", maxPicks: 3, members: ["Ada", "Ray", "Octavia", "Stanislaw"],
+  ballots: { Ada: ["Replay", "The Traveler"], Ray: ["The Traveler", "Blindsight"], Octavia: ["The Traveler", "Some Desperate Glory", "Replay"], Stanislaw: ["There Is No Antimemetics Division"] },
+  books: [
+    ["The Traveler", "Joseph Eckert", "Ada", "A man starts jumping forward through time, without asking to.", "https://hardcover.app/books/the-traveler-2026", []],
+    ["Blindsight", "Peter Watts", "Ray", "Space vampire, ghost ships, existential dread?", "https://hardcover.app/books/blindsight", ["Ada"]],
+    ["Permutation City", "Greg Egan", "Stanislaw", "Hard SF about copied minds and what counts as real.", "", []],
+    ["Some Desperate Glory", "Emily Tesh", "Octavia", "Teen soldier raised in a fascist space bunker slowly realizes she's the bad guy.", "https://hardcover.app/books/some-desperate-glory", []],
+    ["Replay", "Ken Grimwood", "Ada", "A man relives ages 18 to 43 over and over.", "https://hardcover.app/books/replay", []],
+    ["Dhalgren", "Samuel R. Delany", "Ray", "City where time breaks down, and the ending loops back into the opening line.", "https://hardcover.app/books/dhalgren", []],
+    ["There Is No Antimemetics Division", "qntm", "Stanislaw", "", "", ["Ray"]]
+  ].map(([title, author, by, why, link, readers]) => ({ title, author, by, why, link, readers, done: false })),
+  meetings: [["2026-08-25", "Neuromancer", "William Gibson"], ["2026-10-06", "Solaris", "Stanislaw Lem"], ["2026-11-10", "Shroud", "Adrian Tchaikovsky"], ["2027-02-02", "", ""]].map(([date, book, author]) => ({ date, book, author, where: "Scissor & Fork" }))
+};
+function fake(action, a) {
+  if (action === "lookup") {
+    if (!/\/hyperion\b/.test(a.link)) throw Error("The preview only knows hardcover.app/books/hyperion.");
+    return { title: "Hyperion", author: "Dan Simmons", why: "Seven pilgrims, one very sharp monster, and everybody gets a story." };
+  }
+  const b = D.books.find(x => x.title === a.title);
+  if (action === "vote") D.ballots[a.name] = a.picks;
+  if (action === "join") { D.members.push(a.name); D.ballots[a.name] = [] }
+  if (action === "read") b.readers = a.read ? [...b.readers, a.name] : b.readers.filter(n => n !== a.name);
+  if (action === "suggest") {
+    if (D.books.some(x => x.title.toLowerCase() === a.title.toLowerCase())) throw Error(a.title + " is already on the list.");
+    D.books.push({ title: a.title, author: a.author, by: a.name, why: a.why, link: a.link, readers: [], done: false });
+  }
+  return structuredClone(D);
+}
+
+async function call(action, args = {}) {
+  if (demo) return fake(action, args);
+  let r;
+  // text/plain keeps this a simple request, which is what Apps Script needs.
+  try { r = await (await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...args, word, action }), signal: AbortSignal.timeout?.(30000) })).json() }
+  catch { throw Error("Couldn't reach the shelf. Check your connection and try again.") }
+  if (!r.ok) throw Object.assign(Error(r.error || "Something went wrong."), { locked: r.locked });
+  return action === "lookup" ? r.book : r.state;
+}
+
+/* ---------- drawing ---------- */
+const day = (iso, o) => { const [y, m, d] = iso.split("-"); return new Date(y, m - 1, d).toLocaleDateString("en-US", o) };
+const votersOf = t => S.members.filter(n => (n === me ? picks : S.ballots[n] || []).includes(t));
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const listed = () => S.books.filter(b => !b.done || votersOf(b.title).length);
+
+function reorder() {
+  const k = $("sort").value, L = S.books.map((b, i) => ({ b, i, v: votersOf(b.title).length }));
+  L.sort((x, y) => x.b.done - y.b.done || (k === "votes" ? y.v - x.v || x.i - y.i : k === "new" ? y.i - x.i : x.b.title.localeCompare(y.b.title)));
+  order = L.map(x => x.b.title);
+}
+function take(state) {
+  S = state;
+  if (!S.members.includes(me)) me = "";
+  if (!dirty && !saving) picks = [...(S.ballots[me] || [])];
+  const known = new Set(order), now = new Set(S.books.map(b => b.title));
+  if (!order.length) reorder();
+  else order = [...S.books.filter(b => !known.has(b.title)).map(b => b.title), ...order.filter(t => now.has(t))];
+  draw();
+}
+function draw() {
+  const focus = document.activeElement?.id, scroll = $("shelf").scrollLeft;
+  const next = S.meetings.find(m => m.date >= S.today);
+  $("sub").textContent = next ? (next.book ? "Reading " + next.book + " for " : "Pick what we read for ") + day(next.date, { weekday: "long", month: "long", day: "numeric" }) + (next.where ? " at " + next.where : "") + "." : "Pick what we read next.";
+  $("whoBox").hidden = false;
+  const joining = $("who").value === JOIN;
+  $("who").innerHTML = '<option value="">Choose your name</option>' + S.members.map(n => `<option>${esc(n)}</option>`).join("") + `<option value="${JOIN}">I'm new here</option>`;
+  $("who").value = joining ? JOIN : me;
+  $("joinForm").hidden = !joining;
+
+  const L = S.books.map((b, i) => ({ b, i, v: votersOf(b.title).length })).filter(x => !x.b.done).sort((x, y) => y.v - x.v || x.i - y.i);
+  const max = Math.max(1, ...L.map(x => x.v));
+  $("shelf").innerHTML = L.length ? L.map(({ b, i, v }) => { const [bg, fg] = COLORS[i % COLORS.length];
+    return `<button class="spine" id="s${i}" data-vote="${esc(b.title)}" aria-pressed="${picks.includes(b.title)}" aria-label="${esc(b.title)}, ${plural(v, "vote")}" title="${esc(b.title)}" style="background:${bg};color:${fg};height:${215 + 85 * v / max}px"><b>${v}</b><span>${esc(b.title)}</span></button>` }).join("")
+    : '<p class="none">The shelf is empty. <a href="#suggest" style="color:inherit">Suggest the first book.</a></p>';
+  $("shelf").scrollLeft = scroll;
+
+  const by = new Map(S.books.map((b, i) => [b.title, { b, i }]));
+  $("books").innerHTML = order.map(t => by.get(t)).filter(Boolean).map(({ b, i }) => {
+    const v = votersOf(b.title), mine = picks.includes(b.title), read = b.readers.includes(me);
+    return `<article class="book${mine ? " mine" : ""}${b.done ? " done" : ""}"><header><div><h3>${esc(b.title)}</h3><p class="meta">${esc(b.author)}</p></div><div class="count">${v.length}<small>${v.length === 1 ? "vote" : "votes"}</small></div></header>
+      ${b.why ? `<p>${esc(b.why)}</p>` : ""}
+      <p class="meta">${b.by ? "Suggested by " + esc(b.by) + ". " : ""}${v.length ? "Votes from " + v.map(esc).join(", ") + ". " : ""}${b.readers.length ? "Read by " + b.readers.map(esc).join(", ") + "." : ""}</p>
+      ${/^https?:\/\//i.test(b.link) ? `<p><a href="${esc(b.link)}" target="_blank" rel="noopener noreferrer">More about this book</a></p>` : ""}
+      <div class="acts">${b.done && !mine ? "<p class=meta>The club has already read this one.</p>" : `<button id="v${i}" class="${mine ? "" : "fill"}" data-vote="${esc(b.title)}" aria-pressed="${mine}">${mine ? "Take back vote" : "Vote"}</button>`}
+      <button id="r${i}" class="quiet" data-read="${esc(b.title)}" aria-pressed="${read}">${read ? "You've read it" : "I've read it"}</button></div></article>` }).join("") || "<p>No suggestions yet. Be the first.</p>";
+
+  const past = S.meetings.filter(m => m.book && m.date < S.today).reverse();
+  $("pastBand").hidden = !past.length;
+  $("past").innerHTML = past.map(m => `<li><h3>${esc(m.book)}</h3><p>${esc(m.author)}</p><p class="meta">${day(m.date, { month: "long", day: "numeric", year: "numeric" })}</p></li>`).join("");
+
+  $("barText").textContent = me ? `${me}: ${picks.length} of ${S.maxPicks} picks` : "Choose your name to vote";
+  $("chips").innerHTML = me ? picks.map((t, i) => `<button id="c${i}" data-vote="${esc(t)}" aria-label="Remove ${esc(t)}">${esc(t)} ×</button>`).join("") : "";
+  if (focus && document.activeElement?.id !== focus) $(focus)?.focus({ preventScroll: true });
+}
+function note(t, keep) { clearTimeout(noteTimer); $("note").textContent = t; if (!keep) noteTimer = setTimeout(() => $("note").textContent = "", 6000) }
+function askName() { note("Choose your name up top first."); $("who").scrollIntoView({ block: "center" }); $("who").focus({ preventScroll: true }) }
+
+/* ---------- actions ---------- */
+async function save() {
+  if (saving || !dirty) return;
+  saving = true; dirty = false; note("Saving…", true);
+  let state = null, err = null;
+  try { state = await call("vote", { name: me, picks }) } catch (e) { err = e }
+  saving = false;
+  if (err) {
+    note("Vote not saved. " + err.message);
+    if (!dirty) { try { state = await call("state") } catch { picks = [...(S.ballots[me] || [])]; draw() } }
+  } else if (!dirty) note("Votes saved.");
+  if (state) take(state);
+  if (dirty) save();
+}
+function vote(t) {
+  if (!me) return askName();
+  if (picks.includes(t)) picks = picks.filter(x => x !== t);
+  else if (picks.length >= S.maxPicks) return note(`That's all ${S.maxPicks} picks. Take one back first.`);
+  else picks = [...picks, t];
+  dirty = true; draw(); note("Saving…", true);
+  clearTimeout(timer); timer = setTimeout(save, 600);
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b || !S) return;
+  if ("vote" in b.dataset) vote(b.dataset.vote);
+  if ("read" in b.dataset) {
+    if (!me) return askName();
+    b.disabled = true; note("Saving…", true);
+    try { take(await call("read", { name: me, title: b.dataset.read, read: b.getAttribute("aria-pressed") !== "true" })); note("Saved.") }
+    catch (x) { b.disabled = false; note(x.message) }
+  }
+});
+$("who").onchange = async () => {
+  const v = $("who").value;
+  if (dirty || saving) { $("who").value = me; return note("One second, still saving your votes.") }
+  if (v === JOIN) { $("joinForm").hidden = false; return $("joinName").focus() }
+  me = v; store.set("me", me); picks = [...(S.ballots[me] || [])]; draw();
+};
+$("joinForm").onsubmit = async e => {
+  e.preventDefault();
+  const n = $("joinName").value.trim().replace(/\s+/g, " "), b = e.target.querySelector("button"); if (!n) return;
+  if (dirty || saving) return note("One second, still saving your votes.");
+  b.disabled = true;
+  try { const s = await call("join", { name: n }); me = n; store.set("me", n); $("joinName").value = ""; $("who").value = ""; take(s); note("Welcome aboard, " + n + ".") }
+  catch (x) { note(x.message) }
+  b.disabled = false;
+};
+let looked = "", filled = {};
+$("fLink").oninput = async () => {
+  const link = $("fLink").value.trim(), hit = /^https?:\/\/(?:www\.)?hardcover\.app\/books\/([a-z0-9-]+)/i.exec(link);
+  if (!hit) { looked = ""; $("linkMsg").textContent = ""; return }
+  if (hit[1] === looked) return;
+  const mine = looked = hit[1];
+  await new Promise(r => setTimeout(r, 400));           // let typing settle
+  if (mine !== looked) return;
+  $("linkMsg").textContent = "Looking it up on Hardcover…";
+  try {
+    const b = await call("lookup", { link });
+    if (mine !== looked) return;
+    // Fill blanks, or replace what an earlier lookup filled. Never overwrite typing.
+    for (const [id, v] of [["fTitle", b.title], ["fAuthor", b.author], ["fWhy", b.why]]) if (!$(id).value || $(id).value === filled[id]) $(id).value = filled[id] = v || "";
+    $("linkMsg").textContent = "Got it. Check the details, then add it.";
+  } catch (x) { if (mine === looked) $("linkMsg").textContent = x.message + " You can still fill it in yourself." }
+};
+$("addForm").onsubmit = async e => {
+  e.preventDefault();
+  if (!me) { $("addMsg").textContent = "Choose your name up top first."; return askName() }
+  const f = { title: $("fTitle").value.trim(), author: $("fAuthor").value.trim(), why: $("fWhy").value.trim(), link: $("fLink").value.trim() };
+  $("addBtn").disabled = true; $("addMsg").textContent = "Adding…";
+  try { take(await call("suggest", { name: me, ...f })); e.target.reset(); looked = ""; filled = {}; $("linkMsg").textContent = ""; $("addMsg").textContent = f.title + " is on the shelf." }
+  catch (x) { $("addMsg").textContent = x.message }
+  $("addBtn").disabled = false;
+};
+$("sort").onchange = () => { reorder(); draw() };
+
+/* ---------- start up ---------- */
+function lock(msg) { $("app").hidden = true; $("whoBox").hidden = true; $("shelf").innerHTML = '<p class="none">Locked until you type the password.</p>'; $("gate").hidden = false; $("gateErr").textContent = msg || "" }
+async function open_() {
+  try {
+    const s = await call("state");
+    store.set("word", word); $("gate").hidden = true; $("app").hidden = false; take(s); return true;
+  } catch (x) {
+    if (x.locked) { lock(word ? x.message : ""); return false }
+    if (S) return note(x.message);
+    $("shelf").innerHTML = `<p class="none">${esc(x.message)}<br><button id="retry" style="margin-top:12px">Try again</button></p>`;
+    $("retry").onclick = open_;
+  }
+}
+$("gateForm").onsubmit = async e => { e.preventDefault(); word = $("word").value.trim(); $("gateErr").textContent = "Checking…"; await open_(); };
+const refresh = async () => { if (S && !$("app").hidden && !document.hidden && !dirty && !saving && !demo) { try { const s = await call("state"); if (!dirty && !saving) take(s) } catch {} } };
+setInterval(refresh, 60000);
+document.addEventListener("visibilitychange", refresh);
+addEventListener("beforeunload", e => { if (dirty || saving) e.preventDefault() });
+$("demo").hidden = !demo;
+if (demo || word) open_(); else lock();
+}
+</script>
+</body>
+</html>
