@@ -84,16 +84,31 @@ label{display:block;font-weight:500}label small{color:var(--soft);font-weight:40
 .head label{display:flex;align-items:center;gap:10px}.head select{width:auto}
 #books{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
 .book{background:var(--tint);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;border:3px solid transparent;overflow-wrap:anywhere}
-.book.mine{border-color:var(--hot)}.book.done{opacity:.72}
+.book.mine{border-color:var(--hot)}
 .book header{display:flex;justify-content:space-between;gap:12px}
-.count{flex:none;font:400 28px/1 "Dela Gothic One",Impact,sans-serif;text-align:right}.count small{display:block;font:14px Rubik,sans-serif;color:var(--soft)}
+.book header>:first-child{flex:1}.count{flex:none;font:400 28px/1 "Dela Gothic One",Impact,sans-serif;text-align:right}.count small{display:block;font:14px Rubik,sans-serif;color:var(--soft)}
 .meta{color:var(--soft);font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
-@media(max-width:640px){.book .extra{display:none}#books{gap:10px}.book{padding:14px;gap:8px}.book h3{font-size:18px}.acts{flex-wrap:nowrap;padding-top:2px}.acts button{flex:1;padding:0 10px}}
+.more{display:none;flex:none;width:44px;border:0;padding:0;margin:-4px -10px -4px -8px;align-self:start}
+.more::before{content:"";display:block;width:10px;height:10px;margin:0 auto 5px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}
+.open .more::before{transform:rotate(225deg);margin-bottom:-5px}
+@media(max-width:640px){.book:not(.open) .extra{display:none}.book{cursor:pointer}.book .more{display:block}#books{gap:10px}.book{padding:14px;gap:8px}.book h3{font-size:18px}.acts{flex-wrap:nowrap;padding-top:2px}.acts button{flex:1;padding:0 10px}}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.seg{display:flex}.seg button{border-color:var(--line);border-radius:10px 0 0 10px;padding:0 14px;font-weight:500}.seg button+button{border-radius:0 10px 10px 0;border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:640px){.head,.tools{width:100%}.seg{flex:1 0 100%}.seg button{flex:1}.tools{gap:10px}.tools label{flex:1;font-size:0;gap:0}.head .tools select{width:100%;font-size:16px}}
+#books.list{grid-template-columns:minmax(0,1fr);gap:0;border-top:2px solid var(--line)}
+#books.list .book{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;background:none;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:9px 0;cursor:pointer}
+.list .book header{align-items:center}.list .book h3{font-size:17px}.list .more{display:block;align-self:center;margin:0}
+.list .count{font-size:22px;min-width:42px}.list .book>:not(header){grid-column:1/-1}.list .book:not(.open)>.extra{display:none}
+#books.list .acts{display:contents}.list .acts button{min-width:86px}.list .acts [data-vote]{grid-column:2;grid-row:1}
+.list .acts [data-vote][aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list .quiet{grid-column:1/-1;justify-self:start;margin-bottom:6px}.list .book:not(.open) .quiet{display:none}
+@media(max-width:640px){#books.list .more{width:30px}#books.list .count{min-width:34px}#books.list .acts [data-vote]{min-width:76px;padding:0 10px}}
 .quiet{border-color:var(--line);font-weight:500}.quiet[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 <section class="band" id="p-ballot">
-  <div class="head"><h2>The ballot</h2><label for="sort">Sort by <select id="sort"><option value="votes">Most votes</option><option value="new">Newest</option><option value="title">Title</option></select></label></div>
+  <div class="head"><h2>The ballot</h2><div class="tools"><div class="seg" role="group" aria-label="Layout"><button id="asCards" aria-pressed="true">Cards</button><button id="asList" aria-pressed="false">List</button></div><label for="age" id="ageBox">Added <select id="age"><option value="0">Any time</option><option value="1">Last month</option><option value="3">Last 3 months</option></select></label><label for="sort">Sort by <select id="sort"><option value="votes">Most votes</option><option value="new">Newest</option><option value="title">Title</option></select></label></div></div>
   <div id="books"></div>
 </section>
 
@@ -124,14 +139,37 @@ main{min-height:60vh}.add{min-height:60vh;background:#ffc2c0;color:#2a0f1c;color
 #note{font-size:15px}
 </style>
 <section class="band" id="p-history" hidden><h2 id="pastHead">What we've read</h2><ul id="past"></ul></section>
+<style>
+#foot{padding-block:18px;color:var(--soft);font-size:15px}
+#p-admin h2{margin-bottom:18px}#p-admin form{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px}
+.tick{display:flex;gap:10px;align-items:center;min-height:44px}.tick input{width:22px;min-height:22px;flex:none;accent-color:var(--hot)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#admMsg{position:sticky;top:52px;z-index:1;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-weight:500;margin-bottom:14px}#admMsg:empty{display:none}
+#panels details{border-top:2px solid var(--line);padding:4px 0}#panels details[open]{padding-bottom:24px}
+#panels summary{font-weight:600;font-size:20px;padding:12px 0;cursor:pointer}#panels summary small{font-weight:400;color:var(--soft);font-size:15px;margin-left:6px}
+.item{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)}
+.item>div:first-child{flex:1 1 200px}.item b{font-weight:600}.item p{color:var(--soft);font-size:15px}
+.item button,.row .small{min-height:40px;padding:0 14px;font-size:15px;border-color:var(--line);font-weight:500}.item form{flex:1 0 100%;padding:8px 0 12px}
+#p-admin button.fill{border-color:var(--hot);font-weight:600}#p-admin button.sure{background:var(--hot);border-color:var(--hot);color:var(--on)}
+@media(max-width:640px){#p-admin form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="p-admin" hidden>
+  <form id="admLogin"><h2 class="wide">Admin</h2><label for="oWord" class="wide">Organizer password<input id="oWord" type="password" autocomplete="off" required></label><div class="wide row"><button class="fill">Sign in</button><span id="loginMsg" role="alert"></span></div></form>
+  <div id="admBody" hidden>
+    <div class="head"><h2>Admin</h2><button id="admOut">Sign out</button></div>
+    <p id="admMsg" role="status"></p>
+    <div id="panels"></div>
+  </div>
+</section>
+<div class="band" id="foot" hidden><a href="#admin">Admin</a></div>
 <div id="bar"><b id="barText"></b><div class="chips" id="chips"></div><span id="note" role="status"></span></div>
 </main>
 
+<script src="config.js"></script>
 <script>
 {
-/* ===== The one line to edit: paste your Apps Script web app address here ===== */
-const API = "https://script.google.com/macros/s/AKfycbypPrXu1cpNdbcrXVXonBSNkiv6Lq-a_RKAS1OYAzxeJDF-gVfTfK1FLExh6j82U19B/exec";
-/* ============================================================================ */
+/* The web app address lives in config.js, so this file can be replaced freely. */
+const API = window.SHELF_API || "https://script.google.com/macros/s/AKfycbwxz8nJXgJAL0Od_qP_59NaMJhCgZQpdMf7vNq8zDl3Pu182LEIK_a8y33aP7QsY5QVew/exec";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -142,10 +180,10 @@ const WHY_MAX = 250;
 const clip = s => { s = String(s ?? "").trim(); return s.length <= WHY_MAX ? s : s.slice(0, WHY_MAX - 1).replace(/\s+\S*$/, "").replace(/[\s.,;:]+$/, "") + "…" };
 const countLeft = () => $("left").textContent = WHY_MAX - $("fWhy").value.length;
 const demo = !API;
-let word = store.get("word"), me = store.get("me"), S = null, order = [], picks = [], dirty = false, saving = false, timer = 0, noteTimer = 0;
+let word = store.get("word"), me = store.get("me"), S = null, order = [], picks = [], opened = new Set(), view = store.get("view") === "list" ? "list" : "cards", dirty = false, saving = false, timer = 0, noteTimer = 0;
 
 // A share link like /book-club/#password lets members in without typing it.
-const TABS = ["ballot", "suggest", "history"];
+const TABS = ["ballot", "suggest", "history", "admin"];
 function hashWord() {
   const h = location.hash.slice(1);
   if (!h || TABS.includes(h)) return false;
@@ -160,9 +198,11 @@ function showTab() {
   for (const a of $("tabs").children) { a.hidden = !open; if (a.hash === "#" + tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current") }
   $("shelf").hidden = open && tab !== "ballot";
   document.querySelector(".hero").classList.toggle("short", $("shelf").hidden);
-  $("whoBox").hidden = !open || tab === "history";
+  $("whoBox").hidden = !open || tab === "history" || tab === "admin";
+  $("foot").hidden = !open;
+  if (tab === "admin" && open && S) drawAdmin();
   $("who").previousElementSibling.textContent = tab === "suggest" ? "Who's suggesting?" : "Who's voting?";
-  $("bar").hidden = tab === "history";
+  $("bar").hidden = tab === "history" || tab === "admin";
 }
 addEventListener("hashchange", () => { if (hashWord()) open_(); else { showTab(); scrollTo(0, 0) } });
 
@@ -178,9 +218,30 @@ const D = {
     ["Replay", "Ken Grimwood", "Ada", "A man relives ages 18 to 43 over and over.", "https://hardcover.app/books/replay", []],
     ["Dhalgren", "Samuel R. Delany", "Ray", "City where time breaks down, and the ending loops back into the opening line.", "https://hardcover.app/books/dhalgren", []],
     ["There Is No Antimemetics Division", "qntm", "Stanislaw", "", "", ["Ray"]]
-  ].map(([title, author, by, why, link, readers]) => ({ title, author, by, why, link, readers, done: false })),
+  ].map(([title, author, by, why, link, readers], i) => ({ title, author, by, why, link, readers, done: false, added: ["2026-08-20", "2026-09-30", "2026-10-20", "2026-11-14", "2026-11-28", "2026-12-20", "2027-01-05"][i] })),
   meetings: [["2026-08-25", "Neuromancer", "William Gibson"], ["2026-10-06", "Solaris", "Stanislaw Lem"], ["2026-11-10", "Shroud", "Adrian Tchaikovsky"], ["2027-02-02", "", ""]].map(([date, book, author]) => ({ date, book, author, where: "Scissor & Fork" }))
 };
+const demoArchive = [{ row: 2, on: "2026-11-06", title: "Shroud", author: "Adrian Tchaikovsky", votes: 7, result: "Picked" }, { row: 3, on: "2026-11-06", title: "Recursion", author: "Blake Crouch", votes: 6, result: "" }];
+function fakeAdmin(a) {
+  const same = (x, y) => x.toLowerCase() === y.toLowerCase(), b = D.books.find(x => x.title === (a.old || a.title));
+  const retire = result => {
+    demoArchive.push({ row: demoArchive.length + 2, on: D.today, title: b.title, author: b.author, votes: Object.values(D.ballots).filter(p => p.includes(b.title)).length, result });
+    D.books = D.books.filter(x => x !== b); for (const n in D.ballots) D.ballots[n] = D.ballots[n].filter(t => t !== b.title);
+  };
+  const clear = () => { for (const n in D.ballots) D.ballots[n] = [] };
+  const put = m => { D.meetings = D.meetings.filter(x => x.date !== m.date); D.meetings.push(m); D.meetings.sort((x, y) => x.date < y.date ? -1 : 1) };
+  ({
+    login() {}, clearVotes: clear, voting() { D.open = a.open }, removeBook() { retire("") },
+    choose() { put({ date: a.date, book: b.title, author: b.author, where: a.where }); retire("Picked"); if (a.clearVotes) clear() },
+    editBook() { for (const n in D.ballots) D.ballots[n] = D.ballots[n].map(t => t === a.old ? a.title : t); Object.assign(b, { title: a.title, author: a.author, by: a.by, why: a.why, link: a.link }) },
+    restoreBook() { const i = demoArchive.findIndex(x => x.title === a.title), x = demoArchive[i]; if (D.meetings.some(m => same(m.book, x.title))) throw Error("The club already picked " + x.title + ". Remove its meeting first."); demoArchive.splice(i, 1); D.books.push({ title: x.title, author: x.author, by: "", why: "", link: "", readers: [], done: false, added: D.today }) },
+    renameMember() { D.members = D.members.map(n => n === a.name ? a.to : n); D.ballots[a.to] = D.ballots[a.name]; if (a.to !== a.name) delete D.ballots[a.name] },
+    removeMember() { D.members = D.members.filter(n => n !== a.name); delete D.ballots[a.name] },
+    saveMeeting() { D.meetings = D.meetings.filter(m => m.date !== a.oldDate); put({ date: a.date, book: a.book, author: a.author, where: a.where }) },
+    removeMeeting() { D.meetings = D.meetings.filter(m => m.date !== a.oldDate) }
+  })[a.job]();
+  return structuredClone({ state: D, admin: { archive: demoArchive, meetings: D.meetings.map((m, i) => ({ ...m, row: i + 2 })) } });
+}
 function fake(action, a) {
   if (action === "lookup") {
     if (!/\/hyperion\b/.test(a.link)) throw Error("The preview only knows hardcover.app/books/hyperion.");
@@ -190,9 +251,10 @@ function fake(action, a) {
   if (action === "vote") D.ballots[a.name] = a.picks;
   if (action === "join") { D.members.push(a.name); D.ballots[a.name] = [] }
   if (action === "read") b.readers = a.read ? [...b.readers, a.name] : b.readers.filter(n => n !== a.name);
+  if (action === "admin") return fakeAdmin(a);
   if (action === "suggest") {
     if (D.books.some(x => x.title.toLowerCase() === a.title.toLowerCase())) throw Error(a.title + " is already on the list.");
-    D.books.push({ title: a.title, author: a.author, by: a.name, why: a.why, link: a.link, readers: [], done: false });
+    D.books.push({ title: a.title, author: a.author, by: a.name, why: a.why, link: a.link, readers: [], done: false, added: D.today });
   }
   return structuredClone(D);
 }
@@ -204,14 +266,13 @@ async function call(action, args = {}) {
   try { r = await (await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...args, word, action }), signal: AbortSignal.timeout?.(30000) })).json() }
   catch { throw Error("Couldn't reach the shelf. Check your connection and try again.") }
   if (!r.ok) throw Object.assign(Error(r.error || "Something went wrong."), { locked: r.locked });
-  return action === "lookup" ? r.book : r.state;
+  return action === "lookup" ? r.book : action === "admin" ? r : r.state;
 }
 
 /* ---------- drawing ---------- */
 const day = (iso, o) => { const [y, m, d] = iso.split("-"); return new Date(y, m - 1, d).toLocaleDateString("en-US", o) };
 const votersOf = t => S.members.filter(n => (n === me ? picks : S.ballots[n] || []).includes(t));
 const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
-const listed = () => S.books.filter(b => !b.done || votersOf(b.title).length);
 
 function reorder() {
   const k = $("sort").value, L = S.books.map((b, i) => ({ b, i, v: votersOf(b.title).length }));
@@ -234,27 +295,35 @@ function draw() {
   const focus = document.activeElement?.id, scroll = $("shelf").scrollLeft;
   const next = S.meetings.find(m => m.date >= S.today);
   $("sub").textContent = next ? (next.book ? "Reading " + next.book + " for " : "Pick what we read for ") + day(next.date, { weekday: "long", month: "long", day: "numeric" }) + (next.where ? " at " + next.where : "") + "." : "Pick what we read next.";
+  if (S.open === false) $("sub").textContent += " Voting is closed.";
   const joining = $("who").value === JOIN;
   $("who").innerHTML = '<option value="">Choose your name</option>' + S.members.map(n => `<option>${esc(n)}</option>`).join("") + `<option value="${JOIN}">I'm new here</option>`;
   $("who").value = joining ? JOIN : me;
   $("joinForm").hidden = !joining;
 
-  const L = S.books.map((b, i) => ({ b, i, v: votersOf(b.title).length })).filter(x => !x.b.done).sort((x, y) => y.v - x.v || x.i - y.i);
+  const L = S.books.map((b, i) => ({ b, i, v: votersOf(b.title).length })).filter(x => !x.b.done && x.v).sort((x, y) => y.v - x.v || x.i - y.i);
   const max = Math.max(1, ...L.map(x => x.v));
   $("shelf").innerHTML = L.length ? L.map(({ b, i, v }) => { const [bg, fg] = COLORS[i % COLORS.length];
     return `<button class="spine" id="s${i}" data-vote="${esc(b.title)}" aria-pressed="${picks.includes(b.title)}" aria-label="${esc(b.title)}, ${plural(v, "vote")}" title="${esc(b.title)}" style="background:${bg};color:${fg};height:${215 + 85 * v / max}px"><b>${v}</b><span>${esc(b.title)}</span></button>` }).join("")
-    : '<p class="none">The shelf is empty. <a href="#suggest" style="color:inherit">Suggest the first book.</a></p>';
+    : S.books.some(b => !b.done) ? '<p class="none">No votes yet. The first one puts a book on the shelf.</p>' : '<p class="none">The shelf is empty. <a href="#suggest" style="color:inherit">Suggest the first book.</a></p>';
   $("shelf").scrollLeft = scroll;
 
+  const list = view === "list";
+  $("books").className = view; $("asList").setAttribute("aria-pressed", list); $("asCards").setAttribute("aria-pressed", !list);
+  // The date filter only trims the list. The shelf and your picks always count everything.
+  $("ageBox").hidden = !S.books.some(b => b.added);
+  const months = $("ageBox").hidden ? 0 : +$("age").value, [y, m, d] = S.today.split("-").map(Number);
+  const back = new Date(y, m - 1 - months, 1); back.setDate(Math.min(d, new Date(y, m - months, 0).getDate()));
+  const since = `${back.getFullYear()}-${String(back.getMonth() + 1).padStart(2, "0")}-${String(back.getDate()).padStart(2, "0")}`;
   const by = new Map(S.books.map((b, i) => [b.title, { b, i }]));
-  $("books").innerHTML = order.map(t => by.get(t)).filter(Boolean).map(({ b, i }) => {
+  $("books").innerHTML = order.map(t => by.get(t)).filter(x => x && !x.b.done && (!months || x.b.added >= since)).map(({ b, i }) => {
     const v = votersOf(b.title), mine = picks.includes(b.title), read = b.readers.includes(me);
-    return `<article class="book${mine ? " mine" : ""}${b.done ? " done" : ""}"><header><div><h3>${esc(b.title)}</h3><p class="meta">${esc(b.author)}</p></div><div class="count">${v.length}<small>${v.length === 1 ? "vote" : "votes"}</small></div></header>
+    return `<article class="book${mine ? " mine" : ""}${opened.has(b.title) ? " open" : ""}" data-card="${esc(b.title)}"><header><div><h3>${esc(b.title)}</h3><p class="meta">${esc(b.author)}</p></div><div class="count">${v.length}<small>${v.length === 1 ? "vote" : "votes"}</small></div><button class="more" id="m${i}" aria-expanded="${opened.has(b.title)}" aria-label="Details for ${esc(b.title)}"></button></header>
       ${b.why ? `<p class="extra">${esc(clip(b.why))}</p>` : ""}
-      <p class="meta extra">${b.by ? "Suggested by " + esc(b.by) + ". " : ""}${v.length ? "Votes from " + v.map(esc).join(", ") + ". " : ""}${b.readers.length ? "Read by " + b.readers.map(esc).join(", ") + "." : ""}</p>
+      <p class="meta extra">${b.by ? "Suggested by " + esc(b.by) + ". " : ""}${b.added ? "Added " + day(b.added, { month: "short", day: "numeric", year: "numeric" }) + ". " : ""}${v.length ? "Votes from " + v.map(esc).join(", ") + ". " : ""}${b.readers.length ? "Read by " + b.readers.map(esc).join(", ") + "." : ""}</p>
       ${/^https?:\/\//i.test(b.link) ? `<p class="extra"><a href="${esc(b.link)}" target="_blank" rel="noopener noreferrer">More about this book</a></p>` : ""}
-      <div class="acts">${b.done && !mine ? "<p class=meta>The club has already read this one.</p>" : `<button id="v${i}" class="${mine ? "" : "fill"}" data-vote="${esc(b.title)}" aria-pressed="${mine}">${mine ? "Take back vote" : "Vote"}</button>`}
-      <button id="r${i}" class="quiet" data-read="${esc(b.title)}" aria-pressed="${read}">${read ? "You've read it" : "I've read it"}</button></div></article>` }).join("") || "<p>No suggestions yet. Be the first.</p>";
+      <div class="acts"><button id="v${i}" class="${mine ? "" : "fill"}" data-vote="${esc(b.title)}"${S.open === false ? " disabled" : ""} aria-pressed="${mine}" aria-label="${mine ? "Take back vote for" : "Vote for"} ${esc(b.title)}">${mine ? (list ? "Voted" : "Take back vote") : "Vote"}</button>
+      <button id="r${i}" class="quiet" data-read="${esc(b.title)}" aria-pressed="${read}">${read ? "You've read it" : "I've read it"}</button></div></article>` }).join("") || (months ? '<p>Nothing added in that stretch. Try "Any time".</p>' : "<p>No suggestions yet. Be the first.</p>");
 
   const past = S.meetings.filter(m => m.book && m.date < S.today).reverse();
   $("pastHead").textContent = past.length ? "What we've read: " + plural(past.length, "book") : "Nothing read yet";
@@ -262,6 +331,7 @@ function draw() {
 
   $("barText").textContent = me ? `${me}: ${picks.length} of ${S.maxPicks} picks` : "Choose your name to vote";
   $("chips").innerHTML = me ? picks.map((t, i) => `<button id="c${i}" data-vote="${esc(t)}" aria-label="Remove ${esc(t)}">${esc(t)} ×</button>`).join("") : "";
+  if (location.hash === "#admin") drawAdmin(true);
   if (focus && document.activeElement?.id !== focus) $(focus)?.focus({ preventScroll: true });
 }
 function note(t, keep) { clearTimeout(noteTimer); $("note").textContent = t; if (!keep) noteTimer = setTimeout(() => $("note").textContent = "", 6000) }
@@ -282,6 +352,7 @@ async function save() {
   if (dirty) save();
 }
 function vote(t) {
+  if (S.open === false) return note("Voting is closed right now.");
   if (!me) return askName();
   if (picks.includes(t)) picks = picks.filter(x => x !== t);
   else if (picks.length >= S.maxPicks) return note(`That's all ${S.maxPicks} picks. Take one back first.`);
@@ -290,6 +361,14 @@ function vote(t) {
   clearTimeout(timer); timer = setTimeout(save, 600);
 }
 document.addEventListener("click", async e => {
+  // Phones and list view: tapping a book anywhere but its buttons and links opens or closes the details.
+  const card = e.target.closest(".book");
+  if (card && (view === "list" || matchMedia("(max-width:640px)").matches) && (e.target.closest(".more") || !e.target.closest("button,a"))) {
+    const t = card.dataset.card, on = !opened.has(t);
+    on ? opened.add(t) : opened.delete(t);
+    card.classList.toggle("open", on); card.querySelector(".more").setAttribute("aria-expanded", on);
+    return;
+  }
   const b = e.target.closest("button"); if (!b || !S) return;
   if ("vote" in b.dataset) vote(b.dataset.vote);
   if ("read" in b.dataset) {
@@ -338,11 +417,100 @@ $("addForm").onsubmit = async e => {
   if (!me) { $("addMsg").textContent = "Choose your name up top first."; return askName() }
   const f = { title: $("fTitle").value.trim(), author: $("fAuthor").value.trim(), why: $("fWhy").value.trim(), link: $("fLink").value.trim() };
   $("addBtn").disabled = true; $("addMsg").textContent = "Adding…";
-  try { take(await call("suggest", { name: me, ...f })); e.target.reset(); countLeft(); looked = ""; filled = {}; $("linkMsg").textContent = ""; $("addMsg").innerHTML = esc(f.title) + ' is on the shelf. <a href="#ballot">See the ballot</a>' }
+  try { $("age").value = "0"; take(await call("suggest", { name: me, ...f })); e.target.reset(); countLeft(); looked = ""; filled = {}; $("linkMsg").textContent = ""; $("addMsg").innerHTML = esc(f.title) + ' is on the shelf. <a href="#ballot">See the ballot</a>' }
   catch (x) { $("addMsg").textContent = x.message }
   $("addBtn").disabled = false;
 };
+$("age").onchange = draw;
+for (const [id, v] of [["asCards", "cards"], ["asList", "list"]]) $(id).onclick = () => { view = v; store.set("view", v); draw() };
 $("sort").onchange = () => { reorder(); draw() };
+
+/* ---------- admin ---------- */
+let boss = "", A = null, editing = "", panels = new Set(["next", "voting"]);
+const nice = iso => iso ? day(iso, { month: "short", day: "numeric", year: "numeric" }) : "No date";
+const field = (id, label, value, more = "", cls = "") => `<label for="${id}" class="${cls}">${label}<input id="${id}" value="${esc(value)}" ${more}></label>`;
+const btn = (job, i, label, sure) => `<button type="button" data-job="${job}" data-i="${i}"${sure ? ` data-sure="${sure}"` : ""}>${label}</button>`;
+function drawAdmin(polled) {
+  $("admLogin").hidden = !!A; $("admBody").hidden = !A;
+  // Background refreshes must not wipe a form someone is typing in.
+  if (!A || (polled && $("panels").children.length)) return;
+  const L = S.books.filter(b => !b.done).map(b => ({ b, v: votersOf(b.title).length })).sort((x, y) => y.v - x.v);
+  const voted = S.members.filter(n => (n === me ? picks : S.ballots[n] || []).length), waiting = S.members.filter(n => !voted.includes(n));
+  const next = S.meetings.find(m => m.date >= S.today && !m.book);
+  const panel = (id, title, sub, body) => `<details data-panel="${id}"${panels.has(id) ? " open" : ""}><summary>${title}<small>${sub}</small></summary>${body}</details>`;
+  const meetForm = (m, i) => `<form data-form="meeting" data-i="${i}">${field("eDate", "Date", m.date || "", 'type="date" required')}${field("eWhere", "Where", m.where || "", 'maxlength="100"')}${field("eBook", "Book <small>(blank if not picked yet)</small>", m.book || "", 'maxlength="150"')}${field("eAuthor", "Author", m.author || "", 'maxlength="100"')}<div class="wide row"><button class="fill">Save</button>${btn("cancel", 0, "Cancel")}</div></form>`;
+  $("panels").innerHTML =
+    panel("next", "Lock in the next book", "", L.length ? `<form data-form="choose"><p class="wide">Adds the book to Meetings, files it in the archive, and takes it off the ballot.</p>
+      <label for="oBook" class="wide">Chosen book<select id="oBook">${L.map(x => `<option value="${esc(x.b.title)}">${esc(x.b.title)} (${plural(x.v, "vote")})</option>`).join("")}</select></label>
+      ${field("oDate", "Meeting date", next?.date || "", 'type="date" required')}${field("oWhere", "Where", next?.where || "", 'maxlength="100"')}
+      <label for="oClear" class="wide tick"><input id="oClear" type="checkbox" checked>Clear everyone's votes for the next round</label>
+      <div class="wide"><button class="fill" data-sure="Yes, lock it in">Choose this book</button></div></form>` : "<p>No books on the ballot.</p>")
+    + panel("voting", "Voting", S.open === false ? "closed" : "open", `<p>${voted.length} of ${S.members.length} have voted.${waiting.length ? " Waiting on " + waiting.map(esc).join(", ") + "." : ""}</p>
+      <div class="row" style="margin-top:12px">${btn("voting", 0, S.open === false ? "Open voting" : "Close voting")}${btn("clearVotes", 0, "Clear all votes", "Clear them all?")}</div>`)
+    + panel("books", "Books", L.length, L.map(({ b, v }, i) => `<div class="item"><div><b>${esc(b.title)}</b><p>${esc(b.author)}. ${plural(v, "vote")}.</p></div><div class="row">${btn("edit", "b" + i, "Edit")}${btn("removeBook", i, "Remove", "Move to archive?")}</div>
+      ${editing === "b" + i ? `<form data-form="book" data-i="${i}">${field("eTitle", "Title", b.title, 'maxlength="150" required')}${field("eAuthor", "Author", b.author, 'maxlength="100" required')}${field("eBy", "Suggested by", b.by, 'maxlength="30"')}${field("eLink", "Link", b.link, 'type="url" maxlength="1000"')}<label for="eWhy" class="wide">Description<textarea id="eWhy" rows="4" maxlength="600">${esc(b.why)}</textarea></label><div class="wide row"><button class="fill">Save</button>${btn("cancel", 0, "Cancel")}</div></form>` : ""}</div>`).join("") || "<p>Nothing on the ballot.</p>")
+    + panel("members", "Members", S.members.length, S.members.map((n, i) => `<div class="item"><div><b>${esc(n)}</b><p>${plural((n === me ? picks : S.ballots[n] || []).length, "pick")}</p></div><div class="row">${btn("edit", "m" + i, "Rename")}${btn("removeMember", i, "Remove", "Remove " + esc(n) + "?")}</div>
+      ${editing === "m" + i ? `<form data-form="member" data-i="${i}">${field("eName", "New name", n, 'maxlength="30" required')}<div class="wide row"><button class="fill">Save</button>${btn("cancel", 0, "Cancel")}</div></form>` : ""}</div>`).join(""))
+    + panel("meetings", "Meetings", A.meetings.length, (editing === "new" ? meetForm({}, -1) : `<div class="row" style="margin-bottom:12px">${btn("edit", "new", "Add a meeting")}</div>`)
+      + A.meetings.map((m, i) => ({ m, i })).sort((x, y) => x.m.date < y.m.date ? 1 : -1).map(({ m, i }) => `<div class="item"><div><b>${esc(m.book || "Not picked yet")}</b><p>${nice(m.date)}${m.where ? ", " + esc(m.where) : ""}</p></div><div class="row">${btn("edit", "t" + i, "Edit")}${btn("removeMeeting", i, "Delete", "Delete it?")}</div>${editing === "t" + i ? meetForm(m, i) : ""}</div>`).join(""))
+    + panel("archive", "Archive", A.archive.length, A.archive.map((a, i) => ({ a, i })).reverse().map(({ a, i }) => `<div class="item"><div><b>${esc(a.title)}</b><p>${esc(a.author)}. ${plural(a.votes, "vote")}${a.result ? ". " + esc(a.result) : ""}. Archived ${nice(a.on)}.</p></div><div class="row">${btn("restoreBook", i, "Put back on ballot")}</div></div>`).join("") || "<p>The archive is empty.</p>");
+  A.books = L.map(x => x.b);
+}
+async function admin(job, args, done) {
+  if (dirty || saving) return say("One second, still saving your votes.");
+  say("Working…"); $("panels").inert = true;
+  try {
+    const r = await call("admin", { job, organizer: boss, ...args });
+    A = r.admin; editing = ""; order = [];
+    // Follow a rename, so this device doesn't forget who you are.
+    if (job === "renameMember" && args.name === me) { me = args.to.trim(); store.set("me", me) }
+    take(r.state); drawAdmin(); say(done);
+  } catch (x) { say(x.message) }
+  $("panels").inert = false;
+}
+let sayTimer = 0;
+function say(t) { clearTimeout(sayTimer); $("admMsg").textContent = t; if (t && t !== "Working…") sayTimer = setTimeout(() => $("admMsg").textContent = "", 7000) }
+// First press asks, second press does it.
+function sureOf(b) {
+  if (!b.dataset.sure || b.classList.contains("sure")) return true;
+  const was = b.textContent; b.textContent = b.dataset.sure; b.classList.add("sure");
+  setTimeout(() => { b.textContent = was; b.classList.remove("sure") }, 5000);
+  return false;
+}
+$("admLogin").onsubmit = async e => {
+  e.preventDefault(); boss = $("oWord").value; $("loginMsg").textContent = "Checking…";
+  try { const r = await call("admin", { job: "login", organizer: boss }); A = r.admin; $("oWord").value = ""; $("loginMsg").textContent = ""; take(r.state); drawAdmin() }
+  catch (x) { boss = ""; $("loginMsg").textContent = x.message }
+};
+$("admOut").onclick = () => { boss = ""; A = null; editing = ""; $("panels").innerHTML = ""; drawAdmin() };
+$("panels").addEventListener("toggle", e => { const p = e.target.dataset?.panel; if (p) e.target.open ? panels.add(p) : panels.delete(p) }, true);
+$("panels").onclick = e => {
+  const b = e.target.closest("[data-job]"); if (!b) return;
+  const { job, i } = b.dataset;
+  if (job === "edit" || job === "cancel") { editing = job === "edit" && editing !== i ? i : ""; drawAdmin(); if (editing) $("panels").querySelector(".item form input, form[data-i='-1'] input")?.focus(); return }
+  if (!sureOf(b)) return;
+  const bk = A.books[i], mt = A.meetings[i], ar = A.archive[i];
+  if (job === "voting") admin(job, { open: S.open === false }, S.open === false ? "Voting is open." : "Voting is closed.");
+  if (job === "clearVotes") admin(job, {}, "All votes cleared.");
+  if (job === "removeBook") admin(job, { title: bk.title }, bk.title + " moved to the archive.");
+  if (job === "removeMember") admin(job, { name: S.members[i] }, S.members[i] + " removed.");
+  if (job === "removeMeeting") admin(job, { row: mt.row, oldDate: mt.date, oldBook: mt.book }, "Meeting deleted.");
+  if (job === "restoreBook") admin(job, { row: ar.row, title: ar.title }, ar.title + " is back on the ballot.");
+};
+$("panels").onsubmit = e => {
+  e.preventDefault();
+  const f = e.target, i = +f.dataset.i, v = id => $(id).value.trim();
+  if (f.dataset.form === "choose") {
+    if (!sureOf(f.querySelector("button"))) return;
+    const t = $("oBook").value, d = v("oDate");
+    admin("choose", { title: t, date: d, where: v("oWhere"), clearVotes: $("oClear").checked }, `${t} is set for ${day(d, { weekday: "long", month: "long", day: "numeric" })}.`);
+  }
+  if (f.dataset.form === "book") admin("editBook", { old: A.books[i].title, title: v("eTitle"), author: v("eAuthor"), by: v("eBy"), why: v("eWhy"), link: v("eLink") }, "Book saved.");
+  if (f.dataset.form === "member") admin("renameMember", { name: S.members[i], to: v("eName") }, "Name saved.");
+  if (f.dataset.form === "meeting") { const m = A.meetings[i]; admin("saveMeeting", { ...(m ? { row: m.row, oldDate: m.date, oldBook: m.book } : {}), date: v("eDate"), where: v("eWhere"), book: v("eBook"), author: v("eAuthor") }, "Meeting saved.") }
+};
+// Changing a choice cancels a pending "Yes, lock it in".
+$("panels").oninput = e => { const b = e.target.closest("form")?.querySelector("button.sure"); if (b) { b.textContent = "Choose this book"; b.classList.remove("sure") } };
 
 /* ---------- start up ---------- */
 function lock(msg) { $("app").hidden = true; showTab(); $("shelf").innerHTML = '<p class="none">Locked until you type the password.</p>'; $("gate").hidden = false; $("gateErr").textContent = msg || "" }
