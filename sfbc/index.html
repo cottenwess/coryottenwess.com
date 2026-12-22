@@ -45,7 +45,11 @@ label{display:block;font-weight:500}label small{color:var(--soft);font-weight:40
 .spine b{font:400 20px/1 "Dela Gothic One",Impact,sans-serif}
 .spine span{writing-mode:vertical-rl;flex:1;min-height:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;text-align:left}
 .spine[aria-pressed=true]{outline:4px solid #fff;outline-offset:-4px}
-.board{height:16px;background:#2a0f1c;margin:0 -100vw}
+#tabs{position:sticky;top:0;z-index:2;background:#2a0f1c;display:flex;gap:4px;min-height:16px;padding:0 max(16px,calc((100vw - 1160px)/2))}
+#tabs a{color:#fff;text-decoration:none;font-weight:600;font-size:17px;padding:13px 18px;border-bottom:4px solid transparent}
+#tabs a:hover{border-color:#76535f}#tabs a[aria-current]{border-color:#f4573c}
+.hero.short{padding-bottom:clamp(28px,4vw,52px)}.hero.short .planet{width:min(40vw,260px)}
+@media(max-width:640px){#tabs a{flex:1;text-align:center;padding-inline:6px}}
 .none{align-self:center;margin:auto;font-size:18px;font-weight:500;text-align:center}
 @media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -62,8 +66,8 @@ label{display:block;font-weight:500}label small{color:var(--soft);font-weight:40
     </div>
   </div>
   <div class="shelf" id="shelf" aria-label="Books by votes"><p class="none" id="wait">Warming up the shelf…</p></div>
-  <div class="board"></div>
 </header>
+<nav id="tabs" aria-label="Pages"><a href="#ballot" hidden>Ballot</a><a href="#suggest" hidden>Suggest</a><a href="#history" hidden>History</a></nav>
 
 <style>
 #gate form{display:grid;gap:12px;max-width:380px}#gateErr{color:var(--hot);font-weight:500}
@@ -87,18 +91,18 @@ label{display:block;font-weight:500}label small{color:var(--soft);font-weight:40
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
 .quiet{border-color:var(--line);font-weight:500}.quiet[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
-<section class="band">
+<section class="band" id="p-ballot">
   <div class="head"><h2>The ballot</h2><label for="sort">Sort by <select id="sort"><option value="votes">Most votes</option><option value="new">Newest</option><option value="title">Title</option></select></label></div>
   <div id="books"></div>
 </section>
 
 <style>
-.add{background:#ffc2c0;color:#2a0f1c;color-scheme:light;--bg:#fff;--line:#2a0f1c;--soft:#6b3a49;--hot:#2a0f1c;--on:#fff}
+main{min-height:60vh}.add{min-height:60vh;background:#ffc2c0;color:#2a0f1c;color-scheme:light;--bg:#fff;--line:#2a0f1c;--soft:#6b3a49;--hot:#2a0f1c;--on:#fff}
 .add form{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}
 .wide{grid-column:1/-1}#addMsg,#linkMsg{font-weight:500}#linkMsg:empty{display:none}
 @media(max-width:640px){.add form{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="add band" id="suggest">
+<section class="add band" id="p-suggest" hidden>
   <h2>Put a book on the shelf</h2>
   <form id="addForm">
     <label for="fLink" class="wide">Hardcover link <small>(fills in the rest for you; any other link works too)</small><input id="fLink" type="url" maxlength="1000" placeholder="https://hardcover.app/books/..." autocomplete="off"></label>
@@ -118,7 +122,7 @@ label{display:block;font-weight:500}label small{color:var(--soft);font-weight:40
 #bar button{border:0;background:#ffc2c0;color:#2a0f1c;border-radius:8px;padding:0 12px;font-size:15px;text-align:left}
 #note{font-size:15px}
 </style>
-<section class="band" id="pastBand"><h2>Already read</h2><ul id="past"></ul></section>
+<section class="band" id="p-history" hidden><h2 id="pastHead">What we've read</h2><ul id="past"></ul></section>
 <div id="bar"><b id="barText"></b><div class="chips" id="chips"></div><span id="note" role="status"></span></div>
 </main>
 
@@ -137,10 +141,26 @@ const demo = !API;
 let word = store.get("word"), me = store.get("me"), S = null, order = [], picks = [], dirty = false, saving = false, timer = 0, noteTimer = 0;
 
 // A share link like /book-club/#password lets members in without typing it.
-if (location.hash.length > 1 && !document.getElementById(location.hash.slice(1))) {
-  try { word = decodeURIComponent(location.hash.slice(1)) } catch {}
-  history.replaceState(null, "", location.pathname);
+const TABS = ["ballot", "suggest", "history"];
+function hashWord() {
+  const h = location.hash.slice(1);
+  if (!h || TABS.includes(h)) return false;
+  try { word = decodeURIComponent(h) } catch {}
+  history.replaceState(null, "", location.pathname + location.search);
+  return true;
 }
+hashWord();
+function showTab() {
+  const h = location.hash.slice(1), tab = TABS.includes(h) ? h : "ballot", open = !$("app").hidden;
+  for (const t of TABS) $("p-" + t).hidden = t !== tab;
+  for (const a of $("tabs").children) { a.hidden = !open; if (a.hash === "#" + tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current") }
+  $("shelf").hidden = open && tab !== "ballot";
+  document.querySelector(".hero").classList.toggle("short", $("shelf").hidden);
+  $("whoBox").hidden = !open || tab === "history";
+  $("who").previousElementSibling.textContent = tab === "suggest" ? "Who's suggesting?" : "Who's voting?";
+  $("bar").hidden = tab === "history";
+}
+addEventListener("hashchange", () => { if (hashWord()) open_(); else { showTab(); scrollTo(0, 0) } });
 
 /* ---------- sample data, used only while API is blank ---------- */
 const D = {
@@ -207,7 +227,6 @@ function draw() {
   const focus = document.activeElement?.id, scroll = $("shelf").scrollLeft;
   const next = S.meetings.find(m => m.date >= S.today);
   $("sub").textContent = next ? (next.book ? "Reading " + next.book + " for " : "Pick what we read for ") + day(next.date, { weekday: "long", month: "long", day: "numeric" }) + (next.where ? " at " + next.where : "") + "." : "Pick what we read next.";
-  $("whoBox").hidden = false;
   const joining = $("who").value === JOIN;
   $("who").innerHTML = '<option value="">Choose your name</option>' + S.members.map(n => `<option>${esc(n)}</option>`).join("") + `<option value="${JOIN}">I'm new here</option>`;
   $("who").value = joining ? JOIN : me;
@@ -231,8 +250,8 @@ function draw() {
       <button id="r${i}" class="quiet" data-read="${esc(b.title)}" aria-pressed="${read}">${read ? "You've read it" : "I've read it"}</button></div></article>` }).join("") || "<p>No suggestions yet. Be the first.</p>";
 
   const past = S.meetings.filter(m => m.book && m.date < S.today).reverse();
-  $("pastBand").hidden = !past.length;
-  $("past").innerHTML = past.map(m => `<li><h3>${esc(m.book)}</h3><p>${esc(m.author)}</p><p class="meta">${day(m.date, { month: "long", day: "numeric", year: "numeric" })}</p></li>`).join("");
+  $("pastHead").textContent = past.length ? "What we've read: " + plural(past.length, "book") : "Nothing read yet";
+  $("past").innerHTML = past.map(m => `<li><h3>${esc(m.book)}</h3><p>${esc(m.author)}</p><p class="meta">${day(m.date, { month: "long", day: "numeric", year: "numeric" })}${m.where ? ", " + esc(m.where) : ""}</p></li>`).join("");
 
   $("barText").textContent = me ? `${me}: ${picks.length} of ${S.maxPicks} picks` : "Choose your name to vote";
   $("chips").innerHTML = me ? picks.map((t, i) => `<button id="c${i}" data-vote="${esc(t)}" aria-label="Remove ${esc(t)}">${esc(t)} ×</button>`).join("") : "";
@@ -310,18 +329,18 @@ $("addForm").onsubmit = async e => {
   if (!me) { $("addMsg").textContent = "Choose your name up top first."; return askName() }
   const f = { title: $("fTitle").value.trim(), author: $("fAuthor").value.trim(), why: $("fWhy").value.trim(), link: $("fLink").value.trim() };
   $("addBtn").disabled = true; $("addMsg").textContent = "Adding…";
-  try { take(await call("suggest", { name: me, ...f })); e.target.reset(); looked = ""; filled = {}; $("linkMsg").textContent = ""; $("addMsg").textContent = f.title + " is on the shelf." }
+  try { take(await call("suggest", { name: me, ...f })); e.target.reset(); looked = ""; filled = {}; $("linkMsg").textContent = ""; $("addMsg").innerHTML = esc(f.title) + ' is on the shelf. <a href="#ballot">See the ballot</a>' }
   catch (x) { $("addMsg").textContent = x.message }
   $("addBtn").disabled = false;
 };
 $("sort").onchange = () => { reorder(); draw() };
 
 /* ---------- start up ---------- */
-function lock(msg) { $("app").hidden = true; $("whoBox").hidden = true; $("shelf").innerHTML = '<p class="none">Locked until you type the password.</p>'; $("gate").hidden = false; $("gateErr").textContent = msg || "" }
+function lock(msg) { $("app").hidden = true; showTab(); $("shelf").innerHTML = '<p class="none">Locked until you type the password.</p>'; $("gate").hidden = false; $("gateErr").textContent = msg || "" }
 async function open_() {
   try {
     const s = await call("state");
-    store.set("word", word); $("gate").hidden = true; $("app").hidden = false; take(s); return true;
+    store.set("word", word); $("gate").hidden = true; $("app").hidden = false; showTab(); take(s); return true;
   } catch (x) {
     if (x.locked) { lock(word ? x.message : ""); return false }
     if (S) return note(x.message);
